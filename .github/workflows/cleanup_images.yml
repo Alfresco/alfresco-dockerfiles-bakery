@@ -72,7 +72,7 @@ jobs:
           fi
 
       - name: Remove tags after PR is closed
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         if: github.event_name == 'pull_request'
         env:
           PR_TAGS: ${{ format('pr-{0}*', github.event.pull_request.number) }}
@@ -85,7 +85,7 @@ jobs:
           dry-run: false
 
       - name: Remove every repo tags older than ${{ env.PERIOD }}
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         if: inputs.cleanup-old-tags || github.event_name == 'schedule'
         env:
           PERIOD: ${{ inputs.cleanup-old-tags-period || '2 weeks' }}
@@ -100,7 +100,7 @@ jobs:
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run || 'false' }}
 
       - name: Remove images when requested
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -119,7 +119,7 @@ jobs:
       packages: write
     steps:
       - name: Expire java_base cache tags to pick up latest OS package updates
-        uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           owner: ${{ env.ORG }}
