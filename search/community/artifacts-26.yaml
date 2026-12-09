@@ -4,8 +4,8 @@ updatecli_matrix_version: current
 artifacts:
   alfresco-elasticsearch-batch-indexing:
     name: alfresco-elasticsearch-batch-indexing
-    version: 5.7.0
+    version: 5.10.0
     classifier: "-app.jar"
-    source: releases
+    source: cloudsmith-public
     group: org.alfresco
     path: search/community

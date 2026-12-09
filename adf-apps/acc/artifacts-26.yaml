@@ -4,8 +4,8 @@ updatecli_matrix_version: current
 artifacts:
   alfresco-control-center:
     name: alfresco-control-center
-    version: 11.0.0
+    version: 12.0.3
     classifier: ".zip"
     group: org.alfresco
-    source: releases
+    source: cloudsmith-public
     path: adf-apps/acc
