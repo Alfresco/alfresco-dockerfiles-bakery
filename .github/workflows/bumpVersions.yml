@@ -40,6 +40,10 @@ jobs:
     if: |
       (inputs.update-type == 'artifacts' || github.event_name != 'workflow_dispatch') &&
       github.actor != 'dependabot[bot]'
+    permissions:
+      contents: read
+      # Cloudsmith OIDC
+      id-token: write
     concurrency:
       group: ${{ github.workflow }}-build-${{ github.head_ref || github.ref_name }}
       cancel-in-progress: true
@@ -56,6 +60,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Setup artifact authentication
+        uses: ./.github/actions/setup-artifact-auth
+        with:
+          cloudsmith-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
+
       - name: Install Updatecli
         uses: Alfresco/alfresco-build-tools/.github/actions/setup-updatecli@v19.17.0
 
@@ -67,19 +76,28 @@ jobs:
           path: alfresco-updatecli
 
       - name: Updatecli apply
+        id: updatecli
         shell: bash
         run: |
           set -x
-          find . -type f -name 'artifacts-*.yaml' | while read -r i; do
-             updatecli pipeline apply -c .github/updatecli.tpl      -v ${i} -v .github/updatecli_values.yaml -v ./sources.yaml -v alfresco-updatecli/deployments/values/supported-matrix.yaml
+          # A failing manifest must not stop the others nor the pull request;
+          # failures are reported and fail the job once the PR is opened.
+          failed=()
+          while read -r i; do
+            updatecli pipeline apply -c .github/updatecli.tpl      -v ${i} -v .github/updatecli_values.yaml -v ./sources.yaml -v alfresco-updatecli/deployments/values/supported-matrix.yaml \
+              || failed+=("${i} (artifacts)")
 
             if yq -e '.updatecli_amps_release_branch' ${i} > /dev/null; then
-              updatecli pipeline apply -c .github/updatecli_amps.tpl -v ${i} -v .github/updatecli_amps_values.yaml
+              updatecli pipeline apply -c .github/updatecli_amps.tpl -v ${i} -v .github/updatecli_amps_values.yaml -v ./sources.yaml \
+                || failed+=("${i} (AMPs)")
             fi
-          done
+          done < <(find . -type f -name 'artifacts-*.yaml')
+          for f in "${failed[@]}"; do echo "::error::updatecli failed for ${f}"; done
+          echo "failed=${#failed[@]}" >> "$GITHUB_OUTPUT"
         env:
           NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
           NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
+          # CLOUDSMITH_USERNAME / CLOUDSMITH_API_KEY are exported by setup-artifact-auth
           UPDATECLI_GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
       - name: Open pull request
@@ -96,6 +114,12 @@ jobs:
           title: 🛠 Updatecli pipeline artifacts bump
           body: |
             Updatecli pipeline artifacts bump.
+
+      - name: Fail on updatecli errors
+        if: steps.updatecli.outputs.failed != '0'
+        run: |
+          echo "::error::updatecli failed for ${{ steps.updatecli.outputs.failed }} pipeline(s), see the Updatecli apply step"
+          exit 1
 
   tomcats:
     runs-on: ubuntu-latest

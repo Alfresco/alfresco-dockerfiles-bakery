@@ -13,19 +13,28 @@
 # docs/bring-your-own-repository.md.
 #
 # Nexus is a read-only archive: releases from November 2026 onward are only on
-# Cloudsmith (artifacts.hyland.dev).
+# Cloudsmith (artifacts.hyland.dev). Optional keys:
+#   moved_to:          source that now publishes this source's new versions;
+#                      updatecli switches an artifact to it when needed.
+#   fail_on_forbidden: a 403, or a 401 with credentials sent, aborts the fetch
+#                      instead of skipping the artifact.
 sources:
   public:
     url: https://nexus.alfresco.com/nexus/repository/public
+    moved_to: cloudsmith-public
   releases:
     url: https://nexus.alfresco.com/nexus/repository/releases
+    moved_to: cloudsmith-public
   enterprise-releases:
     url: https://nexus.alfresco.com/nexus/repository/enterprise-releases
+    moved_to: cloudsmith-private
   activiti-enterprise-releases:
     url: https://nexus.alfresco.com/nexus/repository/activiti-enterprise-releases
   thirdparty:
     url: https://nexus.alfresco.com/nexus/repository/thirdparty
   cloudsmith-public:
     url: https://artifacts.hyland.dev/basic/alfresco-public/maven
+    fail_on_forbidden: true
   cloudsmith-private:
     url: https://artifacts.hyland.dev/basic/alfresco-private/maven
+    fail_on_forbidden: true

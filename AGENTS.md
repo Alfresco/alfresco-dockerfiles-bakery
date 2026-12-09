@@ -83,8 +83,10 @@ Third parties can repoint these at their own repositories — see `docs/bring-yo
 artifact into that image's build context (e.g. `repository/amps`, `repository/libs`) from its source's base URL
 using the standard Maven GAV layout, caching per source under `artifacts_cache/<source>/`. A missing/unknown
 source (or a leftover `repository` key) fails fast; a `401`/`403` skips the artifact and is reported in an
-end-of-run summary. Releases from Nov 2026 on exist only on Cloudsmith, so moved artifacts declare a
-`cloudsmith-*` source while the rest stay on Nexus. CI writes `~/.netrc` via `.github/actions/setup-artifact-auth` (Nexus secrets +
+end-of-run summary, except that on a source with `fail_on_forbidden: true` (the Cloudsmith ones) a `403`
+(quarantine) or a `401` with credentials sent is fatal. Releases from Nov 2026 on exist only on Cloudsmith;
+Nexus sources declare `moved_to`, and the updatecli templates flip an artifact's `source` when its new version
+is missing from Nexus. CI writes `~/.netrc` via `.github/actions/setup-artifact-auth` (Nexus secrets +
 Cloudsmith OIDC, needs `id-token: write`). It verifies the checksum when the manifest declares
 one (some manifests, e.g. `search/community/artifacts-26.yaml`, omit it, in which case verification is skipped
 with a logged warning), and prunes stale versions of the same artifact automatically.

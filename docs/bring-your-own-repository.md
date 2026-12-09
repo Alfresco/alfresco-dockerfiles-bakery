@@ -27,7 +27,18 @@ sources:
     url: https://nexus.alfresco.com/nexus/repository/thirdparty
   cloudsmith-public:
     url: https://artifacts.hyland.dev/basic/alfresco-public/maven
+    fail_on_forbidden: true
 ```
+
+Two optional keys are supported:
+
+- `fail_on_forbidden: true` makes a `403` from the source (Cloudsmith answers
+  `403` for quarantined artifacts), or a `401` for credentials that were sent,
+  fatal instead of skipping the artifact. An anonymous `401` is still skipped.
+- `moved_to: <source>` names the source that now publishes new versions. The
+  updatecli bump workflow looks for versions there first and switches an
+  artifact's `source` when the bumped version is not on the original source.
+  Drop it if your mirror keeps every version under the same source.
 
 An artifact declaring `source: releases` with group `org.alfresco`, name
 `alfresco-aos-module` and version `3.4.3` is fetched from:
@@ -109,13 +120,14 @@ matching entry are accessed anonymously.
 - **Credentials never cross hosts.** `fetch_artifacts.py` sends each request only
   the `~/.netrc` credentials for that request's host, so a source never receives
   another source's credentials.
-- **Version bumps only authenticate to Nexus.** The updatecli bump workflow
-  (`.github/updatecli.tpl`) embeds the `NEXUS_USERNAME`/`NEXUS_PASSWORD` pair only
-  for sources on a trusted Nexus host; sources on any other host are queried
-  anonymously, so pointing a source at a third-party repository never sends
-  Alfresco credentials to it. To bump versions from an authenticated third-party
-  repository, add its host to the trusted list in the template and provide its
-  credentials to the workflow.
+- **Version bumps only authenticate to trusted hosts.** The updatecli bump
+  workflow (`.github/updatecli.tpl`) maps each trusted host to its credential
+  environment variables (`NEXUS_USERNAME`/`NEXUS_PASSWORD` for
+  `nexus.alfresco.com`, `CLOUDSMITH_USERNAME`/`CLOUDSMITH_API_KEY` for
+  `artifacts.hyland.dev`); sources on any other host are queried anonymously, so
+  pointing a source at a third-party repository never sends Alfresco credentials
+  to it. To bump versions from an authenticated third-party repository, add its
+  host to that map and provide its credentials to the workflow.
 
 ## Limitations
 

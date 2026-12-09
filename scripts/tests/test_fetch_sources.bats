@@ -218,6 +218,172 @@ EOF
     [[ "$output" == *"HTTP 403"* ]]
 }
 
+@test "fails on 403 when the source sets fail_on_forbidden" {
+    local port root
+    port="$(free_port)"
+    root="$WORK/repo"
+    seed_artifact "$root" "com.forbidden" "quarantined-artifact" "3.0.0" ".jar"
+
+    start_mock "$port" "$root" "" "" ""
+
+    cat > "$SOURCES_FILE" << EOF
+sources:
+  mocksrc:
+    url: http://127.0.0.1:$port
+    fail_on_forbidden: true
+EOF
+    cat > "$TARGET_DIR/artifacts-25.yaml" << EOF
+artifacts:
+  quarantined-artifact:
+    name: quarantined-artifact
+    version: 3.0.0
+    classifier: .jar
+    group: com.forbidden
+    source: mocksrc
+    path: $DEST
+EOF
+    CACHE_DIRS+=("mocksrc")
+
+    run_fetch
+    [ "$status" -eq 1 ]
+    [ ! -f "$DEST/quarantined-artifact-3.0.0.jar" ]
+    [[ "$output" == *"may be quarantined"* ]]
+    [[ "$output" != *"Skipped 1 artifact"* ]]
+}
+
+@test "fails on a 403 checksum when an already-present artifact's source sets fail_on_forbidden" {
+    local port root
+    port="$(free_port)"
+    root="$WORK/repo"
+    seed_artifact "$root" "com.forbidden" "quarantined-artifact" "3.0.0" ".jar"
+    # Already present locally, so only the checksum sidecar is requested.
+    echo "stale-bytes" > "$DEST/quarantined-artifact-3.0.0.jar"
+
+    start_mock "$port" "$root" "" "" ""
+
+    cat > "$SOURCES_FILE" << EOF
+sources:
+  mocksrc:
+    url: http://127.0.0.1:$port
+    fail_on_forbidden: true
+EOF
+    cat > "$TARGET_DIR/artifacts-25.yaml" << EOF
+artifacts:
+  quarantined-artifact:
+    name: quarantined-artifact
+    version: 3.0.0
+    classifier: .jar
+    group: com.forbidden
+    source: mocksrc
+    path: $DEST
+    checksum: "sha1:"
+EOF
+    CACHE_DIRS+=("mocksrc")
+
+    run_fetch
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"may be quarantined"* ]]
+}
+
+@test "fails on 401 with credentials when the source sets fail_on_forbidden" {
+    local port root
+    port="$(free_port)"
+    root="$WORK/repo"
+    seed_artifact "$root" "com.test" "authed-artifact" "1.2.3" ".jar"
+
+    printf 'machine 127.0.0.1\n  login alice\n  password WRONG\n' > "$HOME/.netrc"
+    chmod 600 "$HOME/.netrc"
+    start_mock "$port" "$root" "alice" "secret" ""
+
+    cat > "$SOURCES_FILE" << EOF
+sources:
+  mocksrc:
+    url: http://127.0.0.1:$port
+    fail_on_forbidden: true
+EOF
+    cat > "$TARGET_DIR/artifacts-25.yaml" << EOF
+artifacts:
+  authed-artifact:
+    name: authed-artifact
+    version: 1.2.3
+    classifier: .jar
+    group: com.test
+    source: mocksrc
+    path: $DEST
+EOF
+    CACHE_DIRS+=("mocksrc")
+
+    run_fetch
+    [ "$status" -eq 1 ]
+    [ ! -f "$DEST/authed-artifact-1.2.3.jar" ]
+    [[ "$output" == *"rejected the credentials"* ]]
+}
+
+@test "still skips an anonymous 401 when the source sets fail_on_forbidden" {
+    local port root
+    port="$(free_port)"
+    root="$WORK/repo"
+    seed_artifact "$root" "com.test" "authed-artifact" "1.2.3" ".jar"
+
+    start_mock "$port" "$root" "alice" "secret" ""
+
+    cat > "$SOURCES_FILE" << EOF
+sources:
+  mocksrc:
+    url: http://127.0.0.1:$port
+    fail_on_forbidden: true
+EOF
+    cat > "$TARGET_DIR/artifacts-25.yaml" << EOF
+artifacts:
+  authed-artifact:
+    name: authed-artifact
+    version: 1.2.3
+    classifier: .jar
+    group: com.test
+    source: mocksrc
+    path: $DEST
+EOF
+    CACHE_DIRS+=("mocksrc")
+
+    run_fetch
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Skipped 1 artifact"* ]]
+}
+
+@test "skips a 401 for a passwordless netrc entry when the source sets fail_on_forbidden" {
+    local port root
+    port="$(free_port)"
+    root="$WORK/repo"
+    seed_artifact "$root" "com.test" "authed-artifact" "1.2.3" ".jar"
+
+    # No password, so no credentials are sent and the 401 is anonymous.
+    printf 'machine 127.0.0.1\n  login alice\n' > "$HOME/.netrc"
+    chmod 600 "$HOME/.netrc"
+    start_mock "$port" "$root" "alice" "secret" ""
+
+    cat > "$SOURCES_FILE" << EOF
+sources:
+  mocksrc:
+    url: http://127.0.0.1:$port
+    fail_on_forbidden: true
+EOF
+    cat > "$TARGET_DIR/artifacts-25.yaml" << EOF
+artifacts:
+  authed-artifact:
+    name: authed-artifact
+    version: 1.2.3
+    classifier: .jar
+    group: com.test
+    source: mocksrc
+    path: $DEST
+EOF
+    CACHE_DIRS+=("mocksrc")
+
+    run_fetch
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Skipped 1 artifact"* ]]
+}
+
 @test "uses each source's own credentials across hosts (isolation)" {
     local port_a port_b root_a root_b log_a log_b
     port_a="$(free_port)"

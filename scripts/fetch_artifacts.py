@@ -42,6 +42,13 @@ class SourceConfigError(Exception):
     carries the removed `repository` field.
     """
 
+class ForbiddenArtifactError(Exception):
+    """
+    Exception raised when a source flagged with `fail_on_forbidden` answers 403
+    (e.g. a quarantined artifact) or rejects the credentials sent to it (401),
+    which must not be silently skipped.
+    """
+
 # Constants
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TEMP_DIR = tempfile.mkdtemp()
@@ -132,6 +139,7 @@ def load_sources():
             "host": host,
             "username": username,
             "password": password,
+            "fail_on_forbidden": bool((spec or {}).get("fail_on_forbidden", False)),
         }
         logger.debug(f"Loaded source '{name}' -> {url} ({'authenticated' if username else 'anonymous'})")
 
@@ -194,6 +202,24 @@ def artifact_url(artifact_details, source):
         f"/{artifact_name}/{artifact_version}/{artifact_basename}"
     )
 
+def raise_if_strict_source_error(error, source, url):
+    """
+    On a `fail_on_forbidden` source, abort on a 403 (e.g. a quarantined artifact)
+    and on a 401 for credentials that were sent. An anonymous 401 is left to the
+    caller so builds without credentials can still skip private artifacts.
+    """
+    if not source["fail_on_forbidden"]:
+        return
+    if error.code == 403:
+        raise ForbiddenArtifactError(
+            f"Forbidden access from source '{source['name']}' "
+            f"(the artifact may be quarantined): {url}"
+        ) from error
+    if error.code == 401 and source.get("username") and source.get("password"):
+        raise ForbiddenArtifactError(
+            f"Source '{source['name']}' rejected the credentials sent for {url}"
+        ) from error
+
 def get_checksums(artifact_checksum, artifact_url, artifact_file_path, source):
     """
     Get source checksum that must match and the computed checksum
@@ -203,11 +229,13 @@ def get_checksums(artifact_checksum, artifact_url, artifact_file_path, source):
     else:
         return None, None
     if not artifact_checksum.split(":")[1]:
+        checksum_url = f"{artifact_url}.{checksum_type}"
         try:
-            with urllib.request.urlopen(build_request(f"{artifact_url}.{checksum_type}", source)) as checksum_response:
+            with urllib.request.urlopen(build_request(checksum_url, source)) as checksum_response:
                 checksum = checksum_response.read().decode("utf-8").strip()
         except urllib.error.HTTPError as e:
-            logger.warning(f"Failed to fetch checksum from {artifact_url}.{checksum_type}: {e}")
+            raise_if_strict_source_error(e, source, checksum_url)
+            logger.warning(f"Failed to fetch checksum from {checksum_url}: {e}")
             return None, None
     else:
         checksum = artifact_checksum.split(":")[1]
@@ -320,6 +348,7 @@ def fetch_artifact(artifact_details):
             )
 
     except urllib.error.HTTPError as e:
+        raise_if_strict_source_error(e, source, artifact_download_url)
         if e.code in (401, 403):
             reason = "Invalid or missing credentials" if e.code == 401 else "Forbidden access"
             logger.warning(f"{reason} for {artifact_name}-{artifact_version} from source '{source['name']}', skipping...")
@@ -425,7 +454,7 @@ if __name__ == "__main__":
             for target_directory in args.targets:
                 logger.debug(f"--- Processing target: {target_directory} ---")
                 main(target_directory)
-    except SourceConfigError as e:
+    except (SourceConfigError, ForbiddenArtifactError) as e:
         logger.error(str(e))
         sys.exit(1)
 
