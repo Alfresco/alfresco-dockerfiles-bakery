@@ -4,10 +4,10 @@ updatecli_matrix_version: 25.N
 artifacts:
   sync-distribution:
     name: sync-dist-6.x
-    version: 5.4.0
+    version: 5.3.7
     classifier: ".zip"
     group: org.alfresco.services.sync
-    source: cloudsmith-private
+    source: enterprise-releases
     path: sync/distribution
   postgresql:
     name: postgresql
