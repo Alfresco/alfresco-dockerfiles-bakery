@@ -23,7 +23,6 @@ runs:
       shell: bash
       env:
         NAMESPACE: ${{ inputs.cloudsmith-namespace }}
-        REPOSITORY: ${{ github.repository }}
       run: |
         if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
           echo "::notice::No OIDC token available, Cloudsmith sources will be accessed anonymously"
@@ -32,18 +31,14 @@ runs:
           echo "::error::cloudsmith-namespace is empty (is vars.CLOUDSMITH_NAMESPACE set?)"
           exit 1
         else
-          slug="$(echo "$REPOSITORY" | tr '[:upper:]' '[:lower:]' | tr '/.' '--')"
           echo "enabled=true" >> "$GITHUB_OUTPUT"
-          echo "slug=$slug" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Authenticate to Cloudsmith
       if: steps.oidc.outputs.enabled == 'true'
-      uses: cloudsmith-io/cloudsmith-cli-action@ad73fafb92e3e29a5166c529464c2df7658a608e # v3.1.0
+      uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@v19.17.0
       with:
         oidc-namespace: ${{ inputs.cloudsmith-namespace }}
-        oidc-service-slug: ${{ steps.oidc.outputs.slug }}
-        export-auth-token: "true"
 
     - name: Write ~/.netrc
       shell: bash
