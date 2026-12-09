@@ -17,7 +17,7 @@ artifacts:
     path: repository/amps
     classifier: ".amp"
     group: org.alfresco
-    source: releases
+    source: cloudsmith-public
     checksum: "sha1:"
   alfresco-aos-module:
     name: alfresco-aos-module

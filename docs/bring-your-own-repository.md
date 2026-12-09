@@ -1,7 +1,8 @@
 # Bring your own repository
 
-By default this project fetches Alfresco artifacts from the Alfresco Nexus
-server. Every artifact in an `artifacts-*.yaml` file declares a `source`, and
+By default this project fetches Alfresco artifacts from Cloudsmith
+(`artifacts.hyland.dev`) and, for versions released before November 2026, from
+the read-only Alfresco Nexus archive. Every artifact in an `artifacts-*.yaml` file declares a `source`, and
 each source is defined in [`sources.yaml`](../sources.yaml) at the root of the
 repository. A source is simply the root URL of a Maven repository. This means
 you can mirror the Alfresco artifacts into your own Maven repository (Nexus,
@@ -24,6 +25,8 @@ sources:
     url: https://nexus.alfresco.com/nexus/repository/activiti-enterprise-releases
   thirdparty:
     url: https://nexus.alfresco.com/nexus/repository/thirdparty
+  cloudsmith-public:
+    url: https://artifacts.hyland.dev/basic/alfresco-public/maven
 ```
 
 An artifact declaring `source: releases` with group `org.alfresco`, name

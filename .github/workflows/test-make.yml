@@ -15,6 +15,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  # Cloudsmith OIDC
+  id-token: write
+
 jobs:
   make-test:
     strategy:
@@ -32,7 +37,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup artifact authentication
-        run: ./scripts/setup-netrc.sh "nexus.alfresco.com ${{ secrets.NEXUS_USERNAME_READ_ONLY }} ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}"
+        uses: ./.github/actions/setup-artifact-auth
+        with:
+          nexus-username: ${{ secrets.NEXUS_USERNAME_READ_ONLY }}
+          nexus-password: ${{ secrets.NEXUS_PASSWORD_READ_ONLY }}
+          cloudsmith-namespace: ${{ vars.CLOUDSMITH_NAMESPACE }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
