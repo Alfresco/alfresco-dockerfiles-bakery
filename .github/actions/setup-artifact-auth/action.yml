@@ -1,0 +1,51 @@
+name: setup-artifact-auth
+description: >-
+  Write ~/.netrc for Nexus (secrets) and Cloudsmith (GitHub OIDC token).
+  Needs `id-token: write`; forks without OIDC fall back to anonymous access.
+inputs:
+  nexus-username:
+    description: "Nexus read-only username"
+    required: false
+    default: ""
+  nexus-password:
+    description: "Nexus read-only password"
+    required: false
+    default: ""
+  cloudsmith-namespace:
+    description: "Cloudsmith OIDC namespace (usually vars.CLOUDSMITH_NAMESPACE)"
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Check Cloudsmith OIDC availability
+      id: oidc
+      shell: bash
+      env:
+        NAMESPACE: ${{ inputs.cloudsmith-namespace }}
+      run: |
+        if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+          echo "::notice::No OIDC token available, Cloudsmith sources will be accessed anonymously"
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+        elif [ -z "$NAMESPACE" ]; then
+          echo "::error::cloudsmith-namespace is empty (is vars.CLOUDSMITH_NAMESPACE set?)"
+          exit 1
+        else
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Authenticate to Cloudsmith
+      if: steps.oidc.outputs.enabled == 'true'
+      uses: Alfresco/alfresco-build-tools/.github/actions/cloudsmith-auth@v19.17.0
+      with:
+        oidc-namespace: ${{ inputs.cloudsmith-namespace }}
+
+    - name: Write ~/.netrc
+      shell: bash
+      env:
+        NEXUS_USERNAME: ${{ inputs.nexus-username }}
+        NEXUS_PASSWORD: ${{ inputs.nexus-password }}
+      run: >-
+        ./scripts/setup-netrc.sh
+        "nexus.alfresco.com $NEXUS_USERNAME $NEXUS_PASSWORD"
+        "artifacts.hyland.dev ${CLOUDSMITH_USERNAME:-} ${CLOUDSMITH_API_KEY:-}"

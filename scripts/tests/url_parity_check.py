@@ -50,6 +50,8 @@ def main():
                 mismatches.append(f"{manifest}: artifact references unknown source '{source_name}'")
                 continue
             actual = fetch_artifacts.artifact_url(artifact, sources[source_name])
+            if not sources[source_name]["url"].startswith(f"{LEGACY_BASE}/"):
+                continue
             expected = legacy_url(artifact)
             if actual != expected:
                 mismatches.append(f"{manifest}: {artifact.get('name')}\n  expected {expected}\n  actual   {actual}")

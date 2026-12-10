@@ -36,8 +36,9 @@ python3 scripts/fetch_artifacts.py repository --log-level DEBUG
 make grype GRYPE_TARGET=repository GRYPE_OPTS="-f high --only-fixed --ignore-states wont-fix"  # manual vuln scan
 ```
 
-Building requires Docker with `buildx`, plus `jq`, `yq`, `make`, and Python 3 with `pyyaml`. Nexus credentials
-(for Enterprise artifacts) go in `~/.netrc` for `machine nexus.alfresco.com` (one entry per source host). The `Vagrantfile` provisions a VM
+Building requires Docker with `buildx`, plus `jq`, `yq`, `make`, and Python 3 with `pyyaml`. Enterprise
+credentials go in `~/.netrc`, one entry per source host: `artifacts.hyland.dev` (Cloudsmith) and
+`nexus.alfresco.com` (read-only Nexus archive). The `Vagrantfile` provisions a VM
 with all of this preinstalled as an alternative to a local toolchain.
 
 There is no unit test suite for application code. Image tests are the `*_test.sh` scripts under each image's
@@ -82,7 +83,9 @@ Third parties can repoint these at their own repositories — see `docs/bring-yo
 artifact into that image's build context (e.g. `repository/amps`, `repository/libs`) from its source's base URL
 using the standard Maven GAV layout, caching per source under `artifacts_cache/<source>/`. A missing/unknown
 source (or a leftover `repository` key) fails fast; a `401`/`403` skips the artifact and is reported in an
-end-of-run summary. It verifies the checksum when the manifest declares
+end-of-run summary. Releases from Nov 2026 on exist only on Cloudsmith, so moved artifacts declare a
+`cloudsmith-*` source while the rest stay on Nexus. CI writes `~/.netrc` via `.github/actions/setup-artifact-auth` (Nexus secrets +
+Cloudsmith OIDC, needs `id-token: write`). It verifies the checksum when the manifest declares
 one (some manifests, e.g. `search/community/artifacts-26.yaml`, omit it, in which case verification is skipped
 with a logged warning), and prunes stale versions of the same artifact automatically.
 `scripts/print_artifact_versions.py` (invoked by the `Makefile` into

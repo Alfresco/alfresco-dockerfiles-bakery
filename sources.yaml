@@ -11,6 +11,9 @@
 #
 # Third parties can point these at their own Maven repositories; see
 # docs/bring-your-own-repository.md.
+#
+# Nexus is a read-only archive: releases from November 2026 onward are only on
+# Cloudsmith (artifacts.hyland.dev).
 sources:
   public:
     url: https://nexus.alfresco.com/nexus/repository/public
@@ -22,3 +25,7 @@ sources:
     url: https://nexus.alfresco.com/nexus/repository/activiti-enterprise-releases
   thirdparty:
     url: https://nexus.alfresco.com/nexus/repository/thirdparty
+  cloudsmith-public:
+    url: https://artifacts.hyland.dev/basic/alfresco-public/maven
+  cloudsmith-private:
+    url: https://artifacts.hyland.dev/basic/alfresco-private/maven

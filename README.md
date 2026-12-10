@@ -17,7 +17,7 @@ Bake](https://docs.docker.com/build/bake/).
 - [Alfresco Dockerfiles Bakery 🍞](#alfresco-dockerfiles-bakery-)
   - [Prerequisites](#prerequisites)
     - [Vagrant alternative](#vagrant-alternative)
-    - [Nexus authentication](#nexus-authentication)
+    - [Artifact repository authentication](#artifact-repository-authentication)
   - [Getting started quickly](#getting-started-quickly)
   - [Customizing the images](#customizing-the-images)
     - [Customizing the Alfresco Content Repository image](#customizing-the-alfresco-content-repository-image)
@@ -48,8 +48,8 @@ Bake](https://docs.docker.com/build/bake/).
 Building images requires the following tools:
 
 - A recent enough Docker installation (with `buildx` support)
-- Credentials to access the Alfresco artifacts (Nexus server), if building
-  Enterprise images
+- Credentials to access the Alfresco artifacts (Cloudsmith and the Nexus
+  archive), if building Enterprise images
 - Some common unix tools: `jq`, `yq`, `make`
 - Python 3 with pyyaml (`pip install pyyaml`) for fetching artifacts via the
   `fetch-artifacts.py` script
@@ -84,18 +84,32 @@ vagrant ssh
 Then you can proceed running the `make` commands as described later in this
 document.
 
-### Nexus authentication
+### Artifact repository authentication
 
-Configuring the authentication to Alfresco Nexus server requires setting up
-credentials in the standard `~/.netrc` authentication file.
+Alfresco artifacts are published to Cloudsmith (`artifacts.hyland.dev`).
+Releases from November 2026 onward (ACS/APS 26.3+, including 23.x/25.x service
+packs) are only available there; older versions are still fetched from the
+read-only Nexus archive (`nexus.alfresco.com`). Each artifact declares which one
+it comes from through its `source` (see [Sources](#sources)).
+
+Community artifacts are available anonymously. Enterprise artifacts require
+credentials, configured in the standard `~/.netrc` authentication file.
 
 Using your preferred editor, create `~/.netrc` with the following contents:
 
 ```sh
+machine artifacts.hyland.dev
+login first-last
+password my-cloudsmith-api-key
+
 machine nexus.alfresco.com
 login myuser
 password mypassword
 ```
+
+For Cloudsmith, the login is your Okta username (`first-last`) and the password
+is your personal Cloudsmith API key; read access is granted through the
+`cloudsmith-alfresco-read` Okta group.
 
 Make sure to make the file non-world readable:
 
@@ -443,11 +457,11 @@ target folder as soon as the new version is fetched, so re-running with a
 different `ACS_VERSION` (or after bumping a version in an `artifacts-XX.yaml`
 file) without `make clean` first will not leave stale files behind.
 
-Artifacts set in the artifacts file are fetched from the Nexus repository and
+Artifacts set in the artifacts file are fetched from their source Maven repository and
 their checksum is verified, provided the artifact has a checksum value which is
 a concatenation of the algorithm and optionally the checksum in the format
 `<algorithm>:<checksum>`. If the checksum is not provided, the script will
-try to fetch it from the Nexus repository reusing the computed artifact url and
+try to fetch it from the source repository reusing the computed artifact url and
 appending the `.algorithm` extension to it.
 
 ## Testing locally
@@ -698,7 +712,7 @@ docker buildx imagetools inspect myecr.domain.tld/myalfrescobuilds/alfresco-cont
 
 ## Fetch artifacts script
 
-A Python script to download artifacts from the Alfresco Nexus repository based
+A Python script to download artifacts from Maven repositories (Cloudsmith, Nexus) based
 on YAML configuration files.
 
 > We recommend using `make` for local operations on this repository but if you
@@ -747,7 +761,9 @@ source is the root URL of a Maven repository; artifacts are fetched from it
 using the standard Maven GAV layout. Credentials are never stored in
 `sources.yaml`: they are resolved from your `~/.netrc` file by host, and anonymous
 access is used when nothing matches. In CI the `~/.netrc` is written by the
-[`setup-netrc`](.github/actions/setup-netrc/action.yml) action from host-keyed secrets.
+[`setup-artifact-auth`](.github/actions/setup-artifact-auth/action.yml) action,
+using the Nexus read-only secrets and a short-lived Cloudsmith token obtained
+through GitHub OIDC.
 
 To fetch Alfresco artifacts from your own Maven repositories instead of Nexus,
 see [Bring your own repository](docs/bring-your-own-repository.md).
@@ -757,7 +773,7 @@ see [Bring your own repository](docs/bring-your-own-repository.md).
 - `ACS_VERSION` - Alfresco Content Services version (default: "26")
 - `SOURCES_FILE` - Path to the sources definition file (default: `sources.yaml`)
 
-For authentication check out [nexus authentication](#nexus-authentication)
+For authentication check out [artifact repository authentication](#artifact-repository-authentication)
 
 ## Known issues
 
