@@ -11,8 +11,8 @@ artifacts:
     path: tengine/libreoffice
   alfresco-transform-libreoffice:
     name: alfresco-transform-libreoffice
-    version: 5.4.5
+    version: 5.5.0
     classifier: ".jar"
-    source: releases
+    source: cloudsmith-public
     group: org.alfresco
     path: tengine/libreoffice

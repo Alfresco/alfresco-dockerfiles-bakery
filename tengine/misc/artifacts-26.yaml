@@ -4,8 +4,8 @@ updatecli_matrix_version: current
 artifacts:
   alfresco-transform-misc:
     name: alfresco-transform-misc
-    version: 5.4.5
+    version: 5.5.0
     classifier: ".jar"
-    source: releases
+    source: cloudsmith-public
     group: org.alfresco
     path: tengine/misc

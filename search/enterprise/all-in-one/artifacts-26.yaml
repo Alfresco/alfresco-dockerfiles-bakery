@@ -4,8 +4,8 @@ updatecli_matrix_version: current
 artifacts:
   alfresco-elasticsearch-live-indexing:
     name: alfresco-elasticsearch-live-indexing
-    version: 5.9.0
+    version: 5.10.0
     classifier: "-app.jar"
-    source: enterprise-releases
+    source: cloudsmith-private
     group: org.alfresco
     path: search/enterprise/all-in-one
