@@ -37,7 +37,7 @@ artifacts:
     checksum: "sha1:"
   alfresco-googledrive-repo-enterprise:
     name: alfresco-googledrive-repo-enterprise
-    version: 4.1.0
+    version: 4.1.1
     path: repository/amps_enterprise
     classifier: ".amp"
     group: org.alfresco.integrations
