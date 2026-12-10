@@ -4,10 +4,10 @@ updatecli_matrix_version: current
 artifacts:
   alfresco-process-services-app:
     name: activiti-app
-    version: 26.2.0
+    version: 26.3.0
     classifier: ".war"
     group: com.activiti
-    source: activiti-enterprise-releases
+    source: cloudsmith-activiti-enterprise
     path: aps/app/distribution
     checksum: "sha1:"
   postgresql:
