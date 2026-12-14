@@ -190,7 +190,7 @@ variable "TOMCAT_VERSIONS" {
     tomcat11 = {
       major   = 11
       version = "11.0.29"
-      sha512  = "be277ce58876a584653f980fd695c82e6708029f05fc7ad9fcfbdcede3836ae6ffa4f858eac26de6ff938f130f31158be8a54b5f546393ea1ad5da0cd202873c"
+      sha512  = "52d494ecbae8359a086cca3cf5c378ca1fbecd226d1faa15df9d6c43947edbdaf392e56526ab14806628f97b014063f3849f11de6df61727c1a359eb5f2feec3"
     }
   }
 }
