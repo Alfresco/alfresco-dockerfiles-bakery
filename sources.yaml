@@ -29,3 +29,5 @@ sources:
     url: https://artifacts.hyland.dev/basic/alfresco-public/maven
   cloudsmith-private:
     url: https://artifacts.hyland.dev/basic/alfresco-private/maven
+  cloudsmith-activiti-enterprise:
+    url: https://artifacts.hyland.dev/basic/activiti-enterprise-releases/maven

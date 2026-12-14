@@ -4,8 +4,8 @@ updatecli_matrix_version: 23.N
 artifacts:
   alfresco-digital-workspace:
     name: alfresco-digital-workspace
-    version: 8.0.0
+    version: 9.0.3
     classifier: ".zip"
     group: org.alfresco
-    source: enterprise-releases
+    source: cloudsmith-private
     path: adf-apps/adw

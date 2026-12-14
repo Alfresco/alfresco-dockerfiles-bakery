@@ -19,7 +19,7 @@ artifacts:
     path: share/distribution
   alfresco-googledrive-share:
     name: alfresco-googledrive-share
-    version: 4.1.0
+    version: 4.1.1
     classifier: ".amp"
     group: org.alfresco.integrations
     source: releases

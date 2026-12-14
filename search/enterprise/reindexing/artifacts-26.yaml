@@ -4,8 +4,8 @@ updatecli_matrix_version: current
 artifacts:
   alfresco-elasticsearch-reindexing:
     name: alfresco-elasticsearch-reindexing
-    version: 5.9.0
+    version: 5.10.0
     classifier: "-app.jar"
-    source: enterprise-releases
+    source: cloudsmith-private
     group: org.alfresco
     path: search/enterprise/reindexing

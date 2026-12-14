@@ -19,10 +19,10 @@ dtas:
     assertions:
       acs:
         edition: Community
-        version: 26.2.0
+        version: 26.3.0
         modules:
           - id: alfresco-aos-module
-            version: 3.4.3
+            version: 3.5.0
             installed: true
       adw: null
       aas: null

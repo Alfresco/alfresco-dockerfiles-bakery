@@ -4,8 +4,8 @@ updatecli_matrix_version: 25.N
 artifacts:
   alfresco-ms-teams-springboot:
     name: alfresco-ms-teams-springboot
-    version: 2.1.5
+    version: 2.1.6
     classifier: ".jar"
-    source: enterprise-releases
+    source: cloudsmith-private
     group: org.alfresco
     path: connector/msteams
