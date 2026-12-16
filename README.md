@@ -356,37 +356,37 @@ behaves as before.
 | `aps-app` | `aps_app_distribution` | Process Services application WAR | `aps/app/distribution` |
 | `aps-app` | `aps_app_libs` | Extra Tomcat libraries | `aps/app/libs` |
 | `aps-app` | `aps_app_configs` | Property templates | `aps/app/configs` |
-| `ats_sfs` | `ats_sfs_artifact` | Shared File Store JAR | `ats/sfs` |
-| `ats_trouter` | `ats_trouter_artifact` | Transform Router JAR | `ats/trouter` |
-| `audit_storage` | `audit_storage_artifact` | Audit Storage JAR | `audit-storage` |
-| `cic_connector_bulk_ingester` | `cic_connector_bulk_ingester_artifact` | Bulk Ingester JAR | `cic-connector/cic-connector-bulk-ingester` |
-| `cic_connector_live_ingester` | `cic_connector_live_ingester_artifact` | Live Ingester JAR | `cic-connector/cic-connector-live-ingester` |
-| `cic_connector_nucleus_sync` | `cic_connector_nucleus_sync_artifact` | Nucleus Sync JAR | `cic-connector/cic-connector-nucleus-sync` |
-| `connector_ms365` | `connector_ms365_artifact` | Microsoft 365 connector JAR | `connector/ms365` |
-| `connector_msteams` | `connector_msteams_artifact` | Microsoft Teams connector JAR | `connector/msteams` |
-| `search_batch_indexing` | `search_batch_indexing_artifact` | Batch Indexing JAR | `search/community` |
-| `alfresco-elasticsearch-live-indexing-mediation`, `alfresco-elasticsearch-live-indexing-metadata`, `alfresco-elasticsearch-live-indexing-path`, `alfresco-elasticsearch-live-indexing-content` | `search_liveindexing_artifact` | Live Indexing JAR | `search/enterprise/common` |
-| `alfresco-elasticsearch-live-indexing` | `search_liveindexing_artifact` | All-in-one Live Indexing JAR | `search/enterprise/all-in-one` |
-| `search_reindexing` | `search_reindexing_artifact` | Reindexing JAR | `search/enterprise/reindexing` |
+| `ats_sfs` | `ats_sfs_distribution` | Shared File Store JAR | `ats/sfs` |
+| `ats_trouter` | `ats_trouter_distribution` | Transform Router JAR | `ats/trouter` |
+| `audit_storage` | `audit_storage_distribution` | Audit Storage JAR | `audit-storage` |
+| `cic_connector_bulk_ingester` | `cic_connector_bulk_ingester_distribution` | Bulk Ingester JAR | `cic-connector/cic-connector-bulk-ingester` |
+| `cic_connector_live_ingester` | `cic_connector_live_ingester_distribution` | Live Ingester JAR | `cic-connector/cic-connector-live-ingester` |
+| `cic_connector_nucleus_sync` | `cic_connector_nucleus_sync_distribution` | Nucleus Sync JAR | `cic-connector/cic-connector-nucleus-sync` |
+| `connector_ms365` | `connector_ms365_distribution` | Microsoft 365 connector JAR | `connector/ms365` |
+| `connector_msteams` | `connector_msteams_distribution` | Microsoft Teams connector JAR | `connector/msteams` |
+| `search_batch_indexing` | `search_batch_indexing_distribution` | Batch Indexing JAR | `search/community` |
+| `alfresco-elasticsearch-live-indexing-mediation`, `alfresco-elasticsearch-live-indexing-metadata`, `alfresco-elasticsearch-live-indexing-path`, `alfresco-elasticsearch-live-indexing-content` | `search_liveindexing_distribution` | Live Indexing JAR | `search/enterprise/common` |
+| `alfresco-elasticsearch-live-indexing` | `search_liveindexing_distribution` | All-in-one Live Indexing JAR | `search/enterprise/all-in-one` |
+| `search_reindexing` | `search_reindexing_distribution` | Reindexing JAR | `search/enterprise/reindexing` |
 | `search_service` | `search_service_distribution` | Search Services (Solr) distribution zip | `search/service/distribution` |
 | `sync` | `sync_distribution` | Sync Service distribution zip | `sync/distribution` |
 | `sync` | `sync_connectors` | Connector configuration files, copied to `connectors/` in the service folder | `sync/configs/connectors` |
-| `tengine_aio` | `tengine_aio_artifact` | All-in-one Transform Core JAR | `tengine/aio` |
+| `tengine_aio` | `tengine_aio_distribution` | All-in-one Transform Core JAR | `tengine/aio` |
 | `tengine_aio` | `tengine_aio_imagemagick` | ImageMagick RPMs | `tengine/imagemagick` |
 | `tengine_aio` | `tengine_aio_libreoffice` | LibreOffice distribution archive | `tengine/libreoffice` |
 | `tengine_aio` | `tengine_aio_pdfrenderer` | PDF Renderer archive | `tengine/pdfrenderer` |
-| `tengine_imagemagick` | `tengine_imagemagick_artifact` | Transform JAR and ImageMagick RPMs | `tengine/imagemagick` |
-| `tengine_libreoffice` | `tengine_libreoffice_artifact` | Transform JAR and LibreOffice distribution archive | `tengine/libreoffice` |
-| `tengine_misc` | `tengine_misc_artifact` | Transform JAR | `tengine/misc` |
-| `tengine_pdfrenderer` | `tengine_pdfrenderer_artifact` | Transform JAR and PDF Renderer archive | `tengine/pdfrenderer` |
-| `tengine_tika` | `tengine_tika_artifact` | Transform JAR | `tengine/tika` |
+| `tengine_imagemagick` | `tengine_imagemagick_distribution` | Transform JAR and ImageMagick RPMs | `tengine/imagemagick` |
+| `tengine_libreoffice` | `tengine_libreoffice_distribution` | Transform JAR and LibreOffice distribution archive | `tengine/libreoffice` |
+| `tengine_misc` | `tengine_misc_distribution` | Transform JAR | `tengine/misc` |
+| `tengine_pdfrenderer` | `tengine_pdfrenderer_distribution` | Transform JAR and PDF Renderer archive | `tengine/pdfrenderer` |
+| `tengine_tika` | `tengine_tika_distribution` | Transform JAR | `tengine/tika` |
 
 For example, build the Audit Storage image with a locally supplied artifact
 folder:
 
 ```sh
 docker buildx bake audit_storage \
-  --set audit_storage.contexts.audit_storage_artifact=./custom-audit-storage
+  --set audit_storage.contexts.audit_storage_distribution=./custom-audit-storage
 ```
 
 Files owned by the Bakery, such as each image's `entrypoint.sh`, always come from

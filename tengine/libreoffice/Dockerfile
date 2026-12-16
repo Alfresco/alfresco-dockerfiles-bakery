@@ -10,7 +10,7 @@ ARG ALFRESCO_LIBREOFFICE_USER_NAME
 ARG ALFRESCO_LIBREOFFICE_USER_ID
 ARG TARGETARCH
 
-RUN --mount=type=bind,from=tengine_libreoffice_artifact,target=/dist \
+RUN --mount=type=bind,from=tengine_libreoffice_distribution,target=/dist \
     PKG_MGR=$(command -v dnf || command -v microdnf) && \
     $PKG_MGR install -y cairo cups-libs libSM libGLU tar && \
     if [ "$TARGETARCH" == 'arm64' ]; then \
@@ -28,7 +28,7 @@ RUN --mount=type=bind,from=tengine_libreoffice_artifact,target=/dist \
     rm -rf /tmp/dist /tmp/provides /tmp/requires && \
     $PKG_MGR clean all && rm -rf /var/cache/dnf /var/cache/yum
 
-COPY --from=tengine_libreoffice_artifact alfresco-transform-libreoffice*.jar /opt/app.jar
+COPY --from=tengine_libreoffice_distribution alfresco-transform-libreoffice*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_LIBREOFFICE_GROUP_ID} ${ALFRESCO_LIBREOFFICE_GROUP_NAME} && \
     useradd -u ${ALFRESCO_LIBREOFFICE_USER_ID} -g ${ALFRESCO_LIBREOFFICE_GROUP_NAME} ${ALFRESCO_LIBREOFFICE_USER_NAME} && \

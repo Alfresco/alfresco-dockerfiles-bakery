@@ -389,7 +389,7 @@ target "search_liveindexing" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    search_liveindexing_artifact = "./search/enterprise/${liveindexing.context}"
+    search_liveindexing_distribution = "./search/enterprise/${liveindexing.context}"
   }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Enterprise Search - ${liveindexing.name}"
@@ -415,7 +415,7 @@ target "search_reindexing" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    search_reindexing_artifact = "./search/enterprise/reindexing"
+    search_reindexing_distribution = "./search/enterprise/reindexing"
   }
   args = {
     ALFRESCO_REINDEX_GROUP_ID = "${ALFRESCO_GROUP_ID}"
@@ -447,7 +447,7 @@ target "ats_trouter" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    ats_trouter_artifact = "./ats/trouter"
+    ats_trouter_distribution = "./ats/trouter"
   }
   args = {
     ALFRESCO_TROUTER_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -479,7 +479,7 @@ target "ats_sfs" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    ats_sfs_artifact = "./ats/sfs"
+    ats_sfs_distribution = "./ats/sfs"
   }
   args = {
     ALFRESCO_SFS_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -511,7 +511,7 @@ target "tengine_imagemagick" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_imagemagick_artifact = "./tengine/imagemagick"
+    tengine_imagemagick_distribution = "./tengine/imagemagick"
   }
   args = {
     ALFRESCO_IMAGEMAGICK_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -543,7 +543,7 @@ target "tengine_libreoffice" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_libreoffice_artifact = "./tengine/libreoffice"
+    tengine_libreoffice_distribution = "./tengine/libreoffice"
   }
   args = {
     ALFRESCO_LIBREOFFICE_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -575,7 +575,7 @@ target "tengine_misc" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_misc_artifact = "./tengine/misc"
+    tengine_misc_distribution = "./tengine/misc"
   }
   args = {
     ALFRESCO_MISC_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -607,7 +607,7 @@ target "tengine_tika" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_tika_artifact = "./tengine/tika"
+    tengine_tika_distribution = "./tengine/tika"
   }
   args = {
     ALFRESCO_TIKA_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -639,7 +639,7 @@ target "tengine_pdfrenderer" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_pdfrenderer_artifact = "./tengine/pdfrenderer"
+    tengine_pdfrenderer_distribution = "./tengine/pdfrenderer"
   }
   args = {
     ALFRESCO_PDFRENDERER_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -671,7 +671,7 @@ target "tengine_aio" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_aio_artifact = "./tengine/aio"
+    tengine_aio_distribution = "./tengine/aio"
     tengine_aio_imagemagick = "./tengine/imagemagick"
     tengine_aio_libreoffice = "./tengine/libreoffice"
     tengine_aio_pdfrenderer = "./tengine/pdfrenderer"
@@ -706,7 +706,7 @@ target "connector_msteams" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    connector_msteams_artifact = "./connector/msteams"
+    connector_msteams_distribution = "./connector/msteams"
   }
   args = {
     ALFRESCO_MSTEAMS_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -738,7 +738,7 @@ target "connector_ms365" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    connector_ms365_artifact = "./connector/ms365"
+    connector_ms365_distribution = "./connector/ms365"
   }
   args = {
     ALFRESCO_MS365_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -826,7 +826,7 @@ target "search_batch_indexing" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    search_batch_indexing_artifact = "./search/community"
+    search_batch_indexing_distribution = "./search/community"
   }
   args = {
     ALFRESCO_BATCHINDEXER_GROUP_ID   = "${ALFRESCO_GROUP_ID}"
@@ -956,7 +956,7 @@ target "audit_storage" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    audit_storage_artifact = "./audit-storage"
+    audit_storage_distribution = "./audit-storage"
   }
   args = {
     ALFRESCO_AUDIT_STORAGE_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -988,7 +988,7 @@ target "cic_connector_bulk_ingester" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    cic_connector_bulk_ingester_artifact = "./cic-connector/cic-connector-bulk-ingester"
+    cic_connector_bulk_ingester_distribution = "./cic-connector/cic-connector-bulk-ingester"
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1012,7 +1012,7 @@ target "cic_connector_live_ingester" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    cic_connector_live_ingester_artifact = "./cic-connector/cic-connector-live-ingester"
+    cic_connector_live_ingester_distribution = "./cic-connector/cic-connector-live-ingester"
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1036,7 +1036,7 @@ target "cic_connector_nucleus_sync" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    cic_connector_nucleus_sync_artifact = "./cic-connector/cic-connector-nucleus-sync"
+    cic_connector_nucleus_sync_distribution = "./cic-connector/cic-connector-nucleus-sync"
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"

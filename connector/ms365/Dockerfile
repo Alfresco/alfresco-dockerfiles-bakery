@@ -7,7 +7,7 @@ ARG ALFRESCO_MS365_GROUP_ID
 ARG ALFRESCO_MS365_USER_NAME
 ARG ALFRESCO_MS365_USER_ID
 
-COPY --from=connector_ms365_artifact onedrive-springboot*.jar /opt/app.jar
+COPY --from=connector_ms365_distribution onedrive-springboot*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_MS365_GROUP_ID} ${ALFRESCO_MS365_GROUP_NAME} && \
     useradd -u ${ALFRESCO_MS365_USER_ID} -g ${ALFRESCO_MS365_GROUP_NAME} ${ALFRESCO_MS365_USER_NAME} && \

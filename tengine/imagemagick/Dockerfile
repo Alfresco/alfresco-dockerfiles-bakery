@@ -11,9 +11,9 @@ ARG ALFRESCO_IMAGEMAGICK_USER_ID
 ARG DISTRIB_MAJOR
 ARG TARGETARCH
 
-COPY --from=tengine_imagemagick_artifact alfresco-transform-imagemagick*.jar /opt/app.jar
+COPY --from=tengine_imagemagick_distribution alfresco-transform-imagemagick*.jar /opt/app.jar
 
-RUN --mount=type=bind,from=tengine_imagemagick_artifact,target=/dist \
+RUN --mount=type=bind,from=tengine_imagemagick_distribution,target=/dist \
     [ "$TARGETARCH" == 'arm64' ] && export PKGARCH='-aarch64'; \
     PKG_MGR=$(command -v dnf || command -v microdnf) && \
     rpm -Uvh --replacepkgs https://dl.fedoraproject.org/pub/epel/epel-release-latest-${DISTRIB_MAJOR}.noarch.rpm && \

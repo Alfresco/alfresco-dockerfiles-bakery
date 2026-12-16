@@ -8,7 +8,7 @@ ARG ALFRESCO_SFS_GROUP_ID
 ARG ALFRESCO_SFS_USER_NAME
 ARG ALFRESCO_SFS_USER_ID
 
-COPY --from=ats_sfs_artifact alfresco-shared-file-store-controller*.jar /opt/app.jar
+COPY --from=ats_sfs_distribution alfresco-shared-file-store-controller*.jar /opt/app.jar
 
 # Set default environment args
 ARG FILE_STORE_DIR=/tmp/Alfresco

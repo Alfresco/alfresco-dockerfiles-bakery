@@ -8,7 +8,7 @@ ARG ALFRESCO_BATCHINDEXER_USER_NAME
 ENV PORT=8080
 EXPOSE 8080
 
-COPY --from=search_batch_indexing_artifact *-app.jar /opt/app.jar
+COPY --from=search_batch_indexing_distribution *-app.jar /opt/app.jar
 COPY entrypoint.sh /entrypoint.sh
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 --start-period=1m \

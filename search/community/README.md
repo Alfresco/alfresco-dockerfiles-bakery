@@ -10,7 +10,7 @@ indexing / reindexing components.
 
 ## Building the image
 
-The application archive is supplied by the `search_batch_indexing_artifact`
+The application archive is supplied by the `search_batch_indexing_distribution`
 named build context, which defaults to `search/community/`. Use the script
 `./scripts/fetch_artifacts.py` to download it into that folder:
 
@@ -34,7 +34,7 @@ To supply a different archive folder, override the context:
 
 ```bash
 docker buildx bake search_batch_indexing \
-  --set search_batch_indexing.contexts.search_batch_indexing_artifact=./custom-search
+  --set search_batch_indexing.contexts.search_batch_indexing_distribution=./custom-search
 ```
 
 ## Runtime variables

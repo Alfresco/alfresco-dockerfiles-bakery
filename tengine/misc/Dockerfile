@@ -9,7 +9,7 @@ ARG ALFRESCO_MISC_GROUP_ID
 ARG ALFRESCO_MISC_USER_NAME
 ARG ALFRESCO_MISC_USER_ID
 
-COPY --from=tengine_misc_artifact alfresco-transform-misc*.jar /opt/app.jar
+COPY --from=tengine_misc_distribution alfresco-transform-misc*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_MISC_GROUP_ID} ${ALFRESCO_MISC_GROUP_NAME} && \
     useradd -u ${ALFRESCO_MISC_USER_ID} -g ${ALFRESCO_MISC_GROUP_NAME} ${ALFRESCO_MISC_USER_NAME} && \
