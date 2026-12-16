@@ -347,7 +347,8 @@ that input context.
 | `connector_ms365` | `connector_ms365_artifact` | `connector/ms365` |
 | `connector_msteams` | `connector_msteams_artifact` | `connector/msteams` |
 | `search_batch_indexing` | `search_batch_indexing_artifact` | `search/community` |
-| `search_liveindexing` | `search_liveindexing_artifact` | `search/enterprise/common` or `search/enterprise/all-in-one` |
+| `alfresco-elasticsearch-live-indexing-mediation`, `alfresco-elasticsearch-live-indexing-metadata`, `alfresco-elasticsearch-live-indexing-path`, `alfresco-elasticsearch-live-indexing-content` | `search_liveindexing_artifact` | `search/enterprise/common` |
+| `alfresco-elasticsearch-live-indexing` | `search_liveindexing_artifact` | `search/enterprise/all-in-one` |
 | `search_reindexing` | `search_reindexing_artifact` | `search/enterprise/reindexing` |
 | `search_service` | `search_service_distribution` | `search/service/distribution` |
 | `sync` | `sync_distribution` | `sync/distribution` |
