@@ -183,6 +183,10 @@ All the images running a Java web application are built on the Alfresco base
 Tomcat image. The servlet container they embed is configured with the `TOMCAT_*`
 environment variables documented in [tomcat/README.md](tomcat/README.md).
 
+The binaries and drop-in content of every image are named build contexts. The
+[Build context reference](#build-context-reference) lists all of them in one
+place.
+
 ### Customizing the Alfresco Content Repository image
 
 The Alfresco Content Repository image can be customized by adding files into
@@ -320,48 +324,62 @@ corresponding build context. `share_distribution` supplies the Alfresco Share
 distribution zip, which lets a build source the distribution from a local folder
 instead of the in-tree `share/distribution`.
 
-### Binary and drop-in inputs for other images
+### Build context reference
 
-Images that consume downloaded artifacts or optional drop-in files expose
-those inputs as named build contexts too. The default paths below preserve the
-existing artifact and customization folders. To replace one, use
-`--set <target>.contexts.<context>=<folder>`; the folder becomes the root of
-that input context.
+Every image reads its downloaded artifacts and drop-in content through named
+Docker Bake build contexts. This table lists all of them in one place, for every
+image. Repository and Share are described in detail in their own sections above.
 
-| Bake target | Context | Default folder |
-|---|---|---|
-| `acc` | `acc_distribution` | `adf-apps/acc` |
-| `adw` | `adw_distribution` | `adf-apps/adw` |
-| `aps-admin` | `aps_admin_distribution` | `aps/admin/distribution` |
-| `aps-admin` | `aps_admin_libs` | `aps/admin/libs` |
-| `aps-admin` | `aps_admin_configs` | `aps/admin/configs` |
-| `aps-app` | `aps_app_distribution` | `aps/app/distribution` |
-| `aps-app` | `aps_app_libs` | `aps/app/libs` |
-| `aps-app` | `aps_app_configs` | `aps/app/configs` |
-| `ats_sfs` | `ats_sfs_artifact` | `ats/sfs` |
-| `ats_trouter` | `ats_trouter_artifact` | `ats/trouter` |
-| `audit_storage` | `audit_storage_artifact` | `audit-storage` |
-| `cic_connector_bulk_ingester` | `cic_connector_bulk_ingester_artifact` | `cic-connector/cic-connector-bulk-ingester` |
-| `cic_connector_live_ingester` | `cic_connector_live_ingester_artifact` | `cic-connector/cic-connector-live-ingester` |
-| `cic_connector_nucleus_sync` | `cic_connector_nucleus_sync_artifact` | `cic-connector/cic-connector-nucleus-sync` |
-| `connector_ms365` | `connector_ms365_artifact` | `connector/ms365` |
-| `connector_msteams` | `connector_msteams_artifact` | `connector/msteams` |
-| `search_batch_indexing` | `search_batch_indexing_artifact` | `search/community` |
-| `alfresco-elasticsearch-live-indexing-mediation`, `alfresco-elasticsearch-live-indexing-metadata`, `alfresco-elasticsearch-live-indexing-path`, `alfresco-elasticsearch-live-indexing-content` | `search_liveindexing_artifact` | `search/enterprise/common` |
-| `alfresco-elasticsearch-live-indexing` | `search_liveindexing_artifact` | `search/enterprise/all-in-one` |
-| `search_reindexing` | `search_reindexing_artifact` | `search/enterprise/reindexing` |
-| `search_service` | `search_service_distribution` | `search/service/distribution` |
-| `sync` | `sync_distribution` | `sync/distribution` |
-| `sync` | `sync_connectors` | `sync/configs/connectors` |
-| `tengine_aio` | `tengine_aio_artifact` | `tengine/aio` |
-| `tengine_aio` | `tengine_aio_imagemagick` | `tengine/imagemagick` |
-| `tengine_aio` | `tengine_aio_libreoffice` | `tengine/libreoffice` |
-| `tengine_aio` | `tengine_aio_pdfrenderer` | `tengine/pdfrenderer` |
-| `tengine_imagemagick` | `tengine_imagemagick_artifact` | `tengine/imagemagick` |
-| `tengine_libreoffice` | `tengine_libreoffice_artifact` | `tengine/libreoffice` |
-| `tengine_misc` | `tengine_misc_artifact` | `tengine/misc` |
-| `tengine_pdfrenderer` | `tengine_pdfrenderer_artifact` | `tengine/pdfrenderer` |
-| `tengine_tika` | `tengine_tika_artifact` | `tengine/tika` |
+To replace a context, use `--set <target>.contexts.<context>=<source>`. The
+replacement becomes the root of that context, so it must contain every file you
+want for that input. The source can be a local folder, a Git URL, an HTTP
+tarball URL or an image reference, as described in
+[Overriding a build context source](#overriding-a-build-context-source). The
+defaults point at the folders in this repository, so a build without `--set`
+behaves as before.
+
+| Bake target | Context | What it holds | Default folder |
+|---|---|---|---|
+| `repository_community`, `repository_enterprise` | `repo_distribution` | ACS distribution zip | `repository/distribution` |
+| `repository_community`, `repository_enterprise` | `repo_amps` | AMPs for both editions | `repository/amps` |
+| `repository_community`, `repository_enterprise` | `repo_amps_edition` | Edition-only AMPs | `repository/amps_community` or `repository/amps_enterprise` |
+| `repository_community`, `repository_enterprise` | `repo_libs` | Extra Tomcat libraries | `repository/libs` |
+| `repository_community`, `repository_enterprise` | `repo_simple_modules` | Simple module JARs | `repository/simple_modules` |
+| `share_community`, `share_enterprise` | `share_distribution` | Share distribution zip | `share/distribution` |
+| `share_community`, `share_enterprise` | `share_amps` | Share AMPs | `share/amps` |
+| `share_community`, `share_enterprise` | `share_simple_modules` | Share simple module JARs | `share/simple_modules` |
+| `acc` | `acc_distribution` | Control Center distribution zip | `adf-apps/acc` |
+| `adw` | `adw_distribution` | Digital Workspace distribution zip | `adf-apps/adw` |
+| `aps-admin` | `aps_admin_distribution` | Admin application WAR | `aps/admin/distribution` |
+| `aps-admin` | `aps_admin_libs` | Extra Tomcat libraries | `aps/admin/libs` |
+| `aps-admin` | `aps_admin_configs` | Property templates | `aps/admin/configs` |
+| `aps-app` | `aps_app_distribution` | Process Services application WAR | `aps/app/distribution` |
+| `aps-app` | `aps_app_libs` | Extra Tomcat libraries | `aps/app/libs` |
+| `aps-app` | `aps_app_configs` | Property templates | `aps/app/configs` |
+| `ats_sfs` | `ats_sfs_artifact` | Shared File Store JAR | `ats/sfs` |
+| `ats_trouter` | `ats_trouter_artifact` | Transform Router JAR | `ats/trouter` |
+| `audit_storage` | `audit_storage_artifact` | Audit Storage JAR | `audit-storage` |
+| `cic_connector_bulk_ingester` | `cic_connector_bulk_ingester_artifact` | Bulk Ingester JAR | `cic-connector/cic-connector-bulk-ingester` |
+| `cic_connector_live_ingester` | `cic_connector_live_ingester_artifact` | Live Ingester JAR | `cic-connector/cic-connector-live-ingester` |
+| `cic_connector_nucleus_sync` | `cic_connector_nucleus_sync_artifact` | Nucleus Sync JAR | `cic-connector/cic-connector-nucleus-sync` |
+| `connector_ms365` | `connector_ms365_artifact` | Microsoft 365 connector JAR | `connector/ms365` |
+| `connector_msteams` | `connector_msteams_artifact` | Microsoft Teams connector JAR | `connector/msteams` |
+| `search_batch_indexing` | `search_batch_indexing_artifact` | Batch Indexing JAR | `search/community` |
+| `alfresco-elasticsearch-live-indexing-mediation`, `alfresco-elasticsearch-live-indexing-metadata`, `alfresco-elasticsearch-live-indexing-path`, `alfresco-elasticsearch-live-indexing-content` | `search_liveindexing_artifact` | Live Indexing JAR | `search/enterprise/common` |
+| `alfresco-elasticsearch-live-indexing` | `search_liveindexing_artifact` | All-in-one Live Indexing JAR | `search/enterprise/all-in-one` |
+| `search_reindexing` | `search_reindexing_artifact` | Reindexing JAR | `search/enterprise/reindexing` |
+| `search_service` | `search_service_distribution` | Search Services (Solr) distribution zip | `search/service/distribution` |
+| `sync` | `sync_distribution` | Sync Service distribution zip | `sync/distribution` |
+| `sync` | `sync_connectors` | Connector configuration files, copied to `connectors/` in the service folder | `sync/configs/connectors` |
+| `tengine_aio` | `tengine_aio_artifact` | All-in-one Transform Core JAR | `tengine/aio` |
+| `tengine_aio` | `tengine_aio_imagemagick` | ImageMagick RPMs | `tengine/imagemagick` |
+| `tengine_aio` | `tengine_aio_libreoffice` | LibreOffice distribution archive | `tengine/libreoffice` |
+| `tengine_aio` | `tengine_aio_pdfrenderer` | PDF Renderer archive | `tengine/pdfrenderer` |
+| `tengine_imagemagick` | `tengine_imagemagick_artifact` | Transform JAR and ImageMagick RPMs | `tengine/imagemagick` |
+| `tengine_libreoffice` | `tengine_libreoffice_artifact` | Transform JAR and LibreOffice distribution archive | `tengine/libreoffice` |
+| `tengine_misc` | `tengine_misc_artifact` | Transform JAR | `tengine/misc` |
+| `tengine_pdfrenderer` | `tengine_pdfrenderer_artifact` | Transform JAR and PDF Renderer archive | `tengine/pdfrenderer` |
+| `tengine_tika` | `tengine_tika_artifact` | Transform JAR | `tengine/tika` |
 
 For example, build the Audit Storage image with a locally supplied artifact
 folder:
@@ -371,11 +389,8 @@ docker buildx bake audit_storage \
   --set audit_storage.contexts.audit_storage_artifact=./custom-audit-storage
 ```
 
-The APS `*_configs` contexts provide property templates; their Bakery-owned
-`entrypoint.sh` scripts continue to come from the image's main context. Sync
-connector files are copied under the distribution's `connectors/` directory,
-while Sync's Bakery-owned scripts stay in the main context. The Repository and
-Share context names and their defaults remain unchanged.
+Files owned by the Bakery, such as each image's `entrypoint.sh`, always come from
+the image's main context and are not part of these contexts.
 
 ### Customizing the Community Batch Indexing image
 
