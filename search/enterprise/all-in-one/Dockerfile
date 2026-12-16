@@ -9,7 +9,7 @@ ARG ALFRESCO_LIVEINDEX_USER_NAME
 ENV PORT=8080
 EXPOSE 8080
 
-COPY *-app.jar /opt/app.jar
+COPY --from=search_liveindexing_artifact *-app.jar /opt/app.jar
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 --start-period=1m \
   CMD curl -f http://localhost:8080/actuator/health || exit 1

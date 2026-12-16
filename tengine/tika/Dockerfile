@@ -16,7 +16,7 @@ RUN PKG_MGR=$(command -v dnf || command -v microdnf) && \
     $PKG_MGR install -y perl-Image-ExifTool && \
     $PKG_MGR clean all && rm -rf /var/cache/dnf /var/cache/yum
 
-ADD alfresco-transform-tika*.jar /opt/app.jar
+COPY --from=tengine_tika_artifact alfresco-transform-tika*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_TIKA_GROUP_ID} ${ALFRESCO_TIKA_GROUP_NAME} && \
     useradd -u ${ALFRESCO_TIKA_USER_ID} -g ${ALFRESCO_TIKA_GROUP_NAME} ${ALFRESCO_TIKA_USER_NAME} && \

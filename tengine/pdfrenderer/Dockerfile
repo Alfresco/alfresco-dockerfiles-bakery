@@ -10,14 +10,14 @@ ARG ALFRESCO_PDFRENDERER_USER_NAME
 ARG ALFRESCO_PDFRENDERER_USER_ID
 ARG TARGETARCH
 
-RUN --mount=type=bind,source=/,target=/dist \
+RUN --mount=type=bind,from=tengine_pdfrenderer_artifact,target=/dist \
     [ "$TARGETARCH" == 'arm64' ] && export PDFARCH='-arm'; \
     PKG_MGR=$(command -v dnf || command -v microdnf) && \
     $PKG_MGR install -y tar && \
     $PKG_MGR clean all && rm -rf /var/cache/dnf /var/cache/yum && \
     tar xzf /dist/*-linux${PDFARCH}.tgz -C /usr/bin alfresco-pdf-renderer
 
-ADD alfresco-transform-pdf-renderer*.jar /opt/app.jar
+COPY --from=tengine_pdfrenderer_artifact alfresco-transform-pdf-renderer*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_PDFRENDERER_GROUP_ID} ${ALFRESCO_PDFRENDERER_GROUP_NAME} && \
     useradd -u ${ALFRESCO_PDFRENDERER_USER_ID} -g ${ALFRESCO_PDFRENDERER_GROUP_NAME} ${ALFRESCO_PDFRENDERER_USER_NAME} && \

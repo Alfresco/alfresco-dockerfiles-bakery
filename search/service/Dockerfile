@@ -4,7 +4,7 @@ ARG ALFRESCO_SOLR_DIST_DIR
 
 USER root
 
-COPY distribution /tmp/
+COPY --from=search_service_distribution / /tmp/
 
 RUN PKG_MGR=$(command -v dnf || command -v microdnf) && \
    $PKG_MGR install -y xmlstarlet unzip && \

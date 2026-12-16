@@ -320,6 +320,62 @@ corresponding build context. `share_distribution` supplies the Alfresco Share
 distribution zip, which lets a build source the distribution from a local folder
 instead of the in-tree `share/distribution`.
 
+### Binary and drop-in inputs for other images
+
+Images that consume downloaded artifacts or optional drop-in files expose
+those inputs as named build contexts too. The default paths below preserve the
+existing artifact and customization folders. To replace one, use
+`--set <target>.contexts.<context>=<folder>`; the folder becomes the root of
+that input context.
+
+| Bake target | Context | Default folder |
+|---|---|---|
+| `acc` | `acc_distribution` | `adf-apps/acc` |
+| `adw` | `adw_distribution` | `adf-apps/adw` |
+| `aps-admin` | `aps_admin_distribution` | `aps/admin/distribution` |
+| `aps-admin` | `aps_admin_libs` | `aps/admin/libs` |
+| `aps-admin` | `aps_admin_configs` | `aps/admin/configs` |
+| `aps-app` | `aps_app_distribution` | `aps/app/distribution` |
+| `aps-app` | `aps_app_libs` | `aps/app/libs` |
+| `aps-app` | `aps_app_configs` | `aps/app/configs` |
+| `ats_sfs` | `ats_sfs_artifact` | `ats/sfs` |
+| `ats_trouter` | `ats_trouter_artifact` | `ats/trouter` |
+| `audit_storage` | `audit_storage_artifact` | `audit-storage` |
+| `cic_connector_bulk_ingester` | `cic_connector_bulk_ingester_artifact` | `cic-connector/cic-connector-bulk-ingester` |
+| `cic_connector_live_ingester` | `cic_connector_live_ingester_artifact` | `cic-connector/cic-connector-live-ingester` |
+| `cic_connector_nucleus_sync` | `cic_connector_nucleus_sync_artifact` | `cic-connector/cic-connector-nucleus-sync` |
+| `connector_ms365` | `connector_ms365_artifact` | `connector/ms365` |
+| `connector_msteams` | `connector_msteams_artifact` | `connector/msteams` |
+| `search_batch_indexing` | `search_batch_indexing_artifact` | `search/community` |
+| `search_liveindexing` | `search_liveindexing_artifact` | `search/enterprise/common` or `search/enterprise/all-in-one` |
+| `search_reindexing` | `search_reindexing_artifact` | `search/enterprise/reindexing` |
+| `search_service` | `search_service_distribution` | `search/service/distribution` |
+| `sync` | `sync_distribution` | `sync/distribution` |
+| `sync` | `sync_connectors` | `sync/configs/connectors` |
+| `tengine_aio` | `tengine_aio_artifact` | `tengine/aio` |
+| `tengine_aio` | `tengine_aio_imagemagick` | `tengine/imagemagick` |
+| `tengine_aio` | `tengine_aio_libreoffice` | `tengine/libreoffice` |
+| `tengine_aio` | `tengine_aio_pdfrenderer` | `tengine/pdfrenderer` |
+| `tengine_imagemagick` | `tengine_imagemagick_artifact` | `tengine/imagemagick` |
+| `tengine_libreoffice` | `tengine_libreoffice_artifact` | `tengine/libreoffice` |
+| `tengine_misc` | `tengine_misc_artifact` | `tengine/misc` |
+| `tengine_pdfrenderer` | `tengine_pdfrenderer_artifact` | `tengine/pdfrenderer` |
+| `tengine_tika` | `tengine_tika_artifact` | `tengine/tika` |
+
+For example, build the Audit Storage image with a locally supplied artifact
+folder:
+
+```sh
+docker buildx bake audit_storage \
+  --set audit_storage.contexts.audit_storage_artifact=./custom-audit-storage
+```
+
+The APS `*_configs` contexts provide property templates; their Bakery-owned
+`entrypoint.sh` scripts continue to come from the image's main context. Sync
+connector files are copied under the distribution's `connectors/` directory,
+while Sync's Bakery-owned scripts stay in the main context. The Repository and
+Share context names and their defaults remain unchanged.
+
 ### Customizing the Community Batch Indexing image
 
 The Community Batch Indexing image (`search_batch_indexing`) packages the

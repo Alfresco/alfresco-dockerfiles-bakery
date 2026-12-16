@@ -389,6 +389,7 @@ target "search_liveindexing" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    search_liveindexing_artifact = "./search/enterprise/${liveindexing.context}"
   }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Enterprise Search - ${liveindexing.name}"
@@ -414,6 +415,7 @@ target "search_reindexing" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    search_reindexing_artifact = "./search/enterprise/reindexing"
   }
   args = {
     ALFRESCO_REINDEX_GROUP_ID = "${ALFRESCO_GROUP_ID}"
@@ -445,6 +447,7 @@ target "ats_trouter" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    ats_trouter_artifact = "./ats/trouter"
   }
   args = {
     ALFRESCO_TROUTER_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -476,6 +479,7 @@ target "ats_sfs" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    ats_sfs_artifact = "./ats/sfs"
   }
   args = {
     ALFRESCO_SFS_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -507,6 +511,7 @@ target "tengine_imagemagick" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    tengine_imagemagick_artifact = "./tengine/imagemagick"
   }
   args = {
     ALFRESCO_IMAGEMAGICK_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -538,6 +543,7 @@ target "tengine_libreoffice" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    tengine_libreoffice_artifact = "./tengine/libreoffice"
   }
   args = {
     ALFRESCO_LIBREOFFICE_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -569,6 +575,7 @@ target "tengine_misc" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    tengine_misc_artifact = "./tengine/misc"
   }
   args = {
     ALFRESCO_MISC_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -600,6 +607,7 @@ target "tengine_tika" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    tengine_tika_artifact = "./tengine/tika"
   }
   args = {
     ALFRESCO_TIKA_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -631,6 +639,7 @@ target "tengine_pdfrenderer" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    tengine_pdfrenderer_artifact = "./tengine/pdfrenderer"
   }
   args = {
     ALFRESCO_PDFRENDERER_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -662,6 +671,10 @@ target "tengine_aio" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    tengine_aio_artifact = "./tengine/aio"
+    tengine_aio_imagemagick = "./tengine/imagemagick"
+    tengine_aio_libreoffice = "./tengine/libreoffice"
+    tengine_aio_pdfrenderer = "./tengine/pdfrenderer"
   }
   args = {
     ALFRESCO_AIO_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -693,6 +706,7 @@ target "connector_msteams" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    connector_msteams_artifact = "./connector/msteams"
   }
   args = {
     ALFRESCO_MSTEAMS_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -724,6 +738,7 @@ target "connector_ms365" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    connector_ms365_artifact = "./connector/ms365"
   }
   args = {
     ALFRESCO_MS365_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -811,6 +826,7 @@ target "search_batch_indexing" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    search_batch_indexing_artifact = "./search/community"
   }
   args = {
     ALFRESCO_BATCHINDEXER_GROUP_ID   = "${ALFRESCO_GROUP_ID}"
@@ -842,6 +858,7 @@ target "search_service" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    search_service_distribution = "./search/service/distribution"
   }
   args = {
     ALFRESCO_SOLR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -863,6 +880,9 @@ target "search_service" {
 target "acc" {
   context = "./adf-apps/acc"
   dockerfile = "Dockerfile"
+  contexts = {
+    acc_distribution = "./adf-apps/acc"
+  }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Control Center"
     "org.opencontainers.image.title" = "${PRODUCT_LINE} Control Center"
@@ -876,6 +896,9 @@ target "acc" {
 target "adw" {
   context = "./adf-apps/adw"
   dockerfile = "Dockerfile"
+  contexts = {
+    adw_distribution = "./adf-apps/adw"
+  }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Digital Workspace"
     "org.opencontainers.image.title" = "${PRODUCT_LINE} Digital Workspace"
@@ -900,6 +923,8 @@ target "sync" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    sync_distribution = "./sync/distribution"
+    sync_connectors = "./sync/configs/connectors"
   }
   args = {
     ALFRESCO_SYNC_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -931,6 +956,7 @@ target "audit_storage" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    audit_storage_artifact = "./audit-storage"
   }
   args = {
     ALFRESCO_AUDIT_STORAGE_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -962,6 +988,7 @@ target "cic_connector_bulk_ingester" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    cic_connector_bulk_ingester_artifact = "./cic-connector/cic-connector-bulk-ingester"
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -985,6 +1012,7 @@ target "cic_connector_live_ingester" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    cic_connector_live_ingester_artifact = "./cic-connector/cic-connector-live-ingester"
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1008,6 +1036,7 @@ target "cic_connector_nucleus_sync" {
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
+    cic_connector_nucleus_sync_artifact = "./cic-connector/cic-connector-nucleus-sync"
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1038,6 +1067,9 @@ target "aps-admin" {
   inherits = ["tomcat_base"]
   contexts = {
     tomcat_base = "target:tomcat_base"
+    aps_admin_distribution = "./aps/admin/distribution"
+    aps_admin_libs = "./aps/admin/libs"
+    aps_admin_configs = "./aps/admin/configs"
   }
   args = {
     APS_ADMIN_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1065,6 +1097,9 @@ target "aps-app" {
   inherits = ["tomcat_base"]
   contexts = {
     tomcat_base = "target:tomcat_base"
+    aps_app_distribution = "./aps/app/distribution"
+    aps_app_libs = "./aps/app/libs"
+    aps_app_configs = "./aps/app/configs"
   }
   args = {
     APS_APP_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"

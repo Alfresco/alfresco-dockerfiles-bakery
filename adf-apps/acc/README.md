@@ -6,10 +6,10 @@ This Docker file is used to build an Alfresco control center.
 
 ## Building the image
 
-Make sure all required artifacts are present in the build context `adf-apps/acc/`.
-You can put them manually in the `adf-apps/acc/` folder (for example if that's a
-custom module of yours), or use the script `./scripts/fetch-artifacts.py` to
-download them from Alfresco's Nexus.
+The application archive is provided through the `acc_distribution` named build
+context, which defaults to `adf-apps/acc/`. You can replace that folder with
+`--set acc.contexts.acc_distribution=./custom-acc` or use the script
+`./scripts/fetch-artifacts.py` to download the archive into its default folder.
 
 Then, you can build the image from the root of this git repository with the
 following command:
