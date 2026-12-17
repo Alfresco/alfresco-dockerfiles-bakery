@@ -1,7 +1,7 @@
 # kics-scan disable=0008c003-79aa-42d8-95b8-1c2fe37dbfe6 # Cant use one copy for local and multi stage build
 FROM busybox AS unpack
 WORKDIR /unpack
-COPY ./distribution/*zip /
+COPY --from=sync_distribution *.zip /
 RUN unzip /*zip && rm /*zip
 
 FROM java_base
@@ -17,7 +17,8 @@ ARG ALFRESCO_SYNC_USER_NAME
 
 RUN mkdir ${SYNC_SERVICE_FOLDER}
 
-COPY --chown=${ALFRESCO_SYNC_USER_ID}:{ALFRESCO_SYNC_GROUP_ID} /configs/ ${SYNC_SERVICE_FOLDER}
+COPY --chown=${ALFRESCO_SYNC_USER_ID}:{ALFRESCO_SYNC_GROUP_ID} configs/*.sh ${SYNC_SERVICE_FOLDER}/
+COPY --chown=${ALFRESCO_SYNC_USER_ID}:{ALFRESCO_SYNC_GROUP_ID} --from=sync_connectors / ${SYNC_SERVICE_FOLDER}/connectors/
 COPY --chown=${ALFRESCO_SYNC_USER_ID}:{ALFRESCO_SYNC_GROUP_ID} --from=unpack /unpack/sync/service-sync/ ${SYNC_SERVICE_FOLDER}
 
 RUN groupadd -g ${ALFRESCO_SYNC_GROUP_ID} ${ALFRESCO_SYNC_GROUP_NAME} && \

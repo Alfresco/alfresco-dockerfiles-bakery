@@ -10,7 +10,7 @@ ARG CIC_CONNECTOR_GROUP_ID
 ARG CIC_CONNECTOR_USER_NAME
 ARG CIC_CONNECTOR_USER_ID
 
-COPY alfresco-cic-connector-nucleus-sync*.jar /opt/app.jar
+COPY --from=cic_connector_nucleus_sync_distribution alfresco-cic-connector-nucleus-sync*.jar /opt/app.jar
 
 RUN groupadd -g ${CIC_CONNECTOR_GROUP_ID} ${CIC_CONNECTOR_GROUP_NAME} && \
     useradd -lu ${CIC_CONNECTOR_USER_ID} -g ${CIC_CONNECTOR_GROUP_NAME} ${CIC_CONNECTOR_USER_NAME} && \

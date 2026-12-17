@@ -8,7 +8,7 @@ ARG ALFRESCO_TROUTER_GROUP_ID
 ARG ALFRESCO_TROUTER_USER_NAME
 ARG ALFRESCO_TROUTER_USER_ID
 
-ADD alfresco-transform-router*.jar /opt/app.jar
+COPY --from=ats_trouter_distribution alfresco-transform-router*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_TROUTER_GROUP_ID} ${ALFRESCO_TROUTER_GROUP_NAME} && \
     useradd -u ${ALFRESCO_TROUTER_USER_ID} -g ${ALFRESCO_TROUTER_GROUP_NAME} ${ALFRESCO_TROUTER_USER_NAME} && \

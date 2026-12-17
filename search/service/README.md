@@ -6,9 +6,11 @@ This Docker file is used to build an Alfresco Serach Service image.
 
 ## Building the image
 
-Make sure all required artifacts are present in the build context `search/service/`.
-Use the script `./scripts/fetch-artifacts.py` to download them from Alfresco's
-Nexus.
+The Search Services archive is supplied by the `search_service_distribution`
+named build context, which defaults to `search/service/distribution/`. Use the
+script `./scripts/fetch-artifacts.py` to download the archive into that folder.
+To use a different archive folder, set
+`--set search_service.contexts.search_service_distribution=./custom-search-service`.
 
 Then, you can build the image from the root of this git repository with the
 following command:
