@@ -101,6 +101,30 @@ function "image_tag" {
   result = TAG != "" ? TAG : lookup(jsondecode(ARTIFACT_VERSIONS), artifact, "latest")
 }
 
+# Build context folder of the targets that also expose it as a named context,
+# so each folder is written once.
+variable "CONTEXT_DIRS" {
+  default = {
+    search_reindexing = "./search/enterprise/reindexing"
+    ats_trouter = "./ats/trouter"
+    ats_sfs = "./ats/sfs"
+    tengine_imagemagick = "./tengine/imagemagick"
+    tengine_libreoffice = "./tengine/libreoffice"
+    tengine_misc = "./tengine/misc"
+    tengine_tika = "./tengine/tika"
+    tengine_pdfrenderer = "./tengine/pdfrenderer"
+    connector_msteams = "./connector/msteams"
+    connector_ms365 = "./connector/ms365"
+    search_batch_indexing = "./search/community"
+    acc = "./adf-apps/acc"
+    adw = "./adf-apps/adw"
+    audit_storage = "./audit-storage"
+    cic_connector_bulk_ingester = "./cic-connector/cic-connector-bulk-ingester"
+    cic_connector_live_ingester = "./cic-connector/cic-connector-live-ingester"
+    cic_connector_nucleus_sync = "./cic-connector/cic-connector-nucleus-sync"
+  }
+}
+
 variable "LABEL_VENDOR" {
   default = "Hyland Software, Inc."
 }
@@ -352,27 +376,27 @@ target "search_liveindexing" {
       {
         artifact = "alfresco-elasticsearch-live-indexing-mediation",
         name = "mediation",
-        context = "common"
+        context = "./search/enterprise/common"
       },
       {
         artifact = "alfresco-elasticsearch-live-indexing-metadata",
         name = "metadata",
-        context = "common"
+        context = "./search/enterprise/common"
       },
       {
         artifact = "alfresco-elasticsearch-live-indexing-path",
         name = "path",
-        context = "common"
+        context = "./search/enterprise/common"
       },
       {
         artifact = "alfresco-elasticsearch-live-indexing-content",
         name = "content",
-        context = "common"
+        context = "./search/enterprise/common"
       },
       {
         artifact = "alfresco-elasticsearch-live-indexing",
         name = "all-in-one",
-        context = "all-in-one"
+        context = "./search/enterprise/all-in-one"
       }
     ]
   }
@@ -384,12 +408,12 @@ target "search_liveindexing" {
     ALFRESCO_LIVEINDEX_USER_ID = "${ALFRESCO_LIVEINDEX_USER_ID}"
     ALFRESCO_LIVEINDEX_USER_NAME = "${ALFRESCO_LIVEINDEX_USER_NAME}"
   }
-  context = "./search/enterprise/${liveindexing.context}"
+  context = liveindexing.context
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    search_liveindexing_distribution = "./search/enterprise/${liveindexing.context}"
+    search_liveindexing_distribution = liveindexing.context
   }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Enterprise Search - ${liveindexing.name}"
@@ -410,12 +434,12 @@ variable "ALFRESCO_REINDEX_USER_NAME" {
 }
 
 target "search_reindexing" {
-  context = "./search/enterprise/reindexing"
+  context = CONTEXT_DIRS.search_reindexing
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    search_reindexing_distribution = "./search/enterprise/reindexing"
+    search_reindexing_distribution = CONTEXT_DIRS.search_reindexing
   }
   args = {
     ALFRESCO_REINDEX_GROUP_ID = "${ALFRESCO_GROUP_ID}"
@@ -442,12 +466,12 @@ variable "ALFRESCO_TROUTER_USER_ID" {
 }
 
 target "ats_trouter" {
-  context = "./ats/trouter"
+  context = CONTEXT_DIRS.ats_trouter
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    ats_trouter_distribution = "./ats/trouter"
+    ats_trouter_distribution = CONTEXT_DIRS.ats_trouter
   }
   args = {
     ALFRESCO_TROUTER_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -474,12 +498,12 @@ variable "ALFRESCO_SFS_USER_ID" {
 }
 
 target "ats_sfs" {
-  context = "./ats/sfs"
+  context = CONTEXT_DIRS.ats_sfs
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    ats_sfs_distribution = "./ats/sfs"
+    ats_sfs_distribution = CONTEXT_DIRS.ats_sfs
   }
   args = {
     ALFRESCO_SFS_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -506,12 +530,12 @@ variable "ALFRESCO_IMAGEMAGICK_USER_ID" {
 }
 
 target "tengine_imagemagick" {
-  context = "./tengine/imagemagick"
+  context = CONTEXT_DIRS.tengine_imagemagick
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_imagemagick_distribution = "./tengine/imagemagick"
+    tengine_imagemagick_distribution = CONTEXT_DIRS.tengine_imagemagick
   }
   args = {
     ALFRESCO_IMAGEMAGICK_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -538,12 +562,12 @@ variable "ALFRESCO_LIBREOFFICE_USER_ID" {
 }
 
 target "tengine_libreoffice" {
-  context = "./tengine/libreoffice"
+  context = CONTEXT_DIRS.tengine_libreoffice
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_libreoffice_distribution = "./tengine/libreoffice"
+    tengine_libreoffice_distribution = CONTEXT_DIRS.tengine_libreoffice
   }
   args = {
     ALFRESCO_LIBREOFFICE_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -570,12 +594,12 @@ variable "ALFRESCO_MISC_USER_ID" {
 }
 
 target "tengine_misc" {
-  context = "./tengine/misc"
+  context = CONTEXT_DIRS.tengine_misc
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_misc_distribution = "./tengine/misc"
+    tengine_misc_distribution = CONTEXT_DIRS.tengine_misc
   }
   args = {
     ALFRESCO_MISC_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -602,12 +626,12 @@ variable "ALFRESCO_TIKA_USER_ID" {
 }
 
 target "tengine_tika" {
-  context = "./tengine/tika"
+  context = CONTEXT_DIRS.tengine_tika
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_tika_distribution = "./tengine/tika"
+    tengine_tika_distribution = CONTEXT_DIRS.tengine_tika
   }
   args = {
     ALFRESCO_TIKA_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -634,12 +658,12 @@ variable "ALFRESCO_PDFRENDERER_USER_ID" {
 }
 
 target "tengine_pdfrenderer" {
-  context = "./tengine/pdfrenderer"
+  context = CONTEXT_DIRS.tengine_pdfrenderer
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    tengine_pdfrenderer_distribution = "./tengine/pdfrenderer"
+    tengine_pdfrenderer_distribution = CONTEXT_DIRS.tengine_pdfrenderer
   }
   args = {
     ALFRESCO_PDFRENDERER_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -701,12 +725,12 @@ variable "ALFRESCO_MSTEAMS_USER_ID" {
 }
 
 target "connector_msteams" {
-  context = "./connector/msteams"
+  context = CONTEXT_DIRS.connector_msteams
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    connector_msteams_distribution = "./connector/msteams"
+    connector_msteams_distribution = CONTEXT_DIRS.connector_msteams
   }
   args = {
     ALFRESCO_MSTEAMS_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -733,12 +757,12 @@ variable "ALFRESCO_MS365_USER_ID" {
 }
 
 target "connector_ms365" {
-  context = "./connector/ms365"
+  context = CONTEXT_DIRS.connector_ms365
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    connector_ms365_distribution = "./connector/ms365"
+    connector_ms365_distribution = CONTEXT_DIRS.connector_ms365
   }
   args = {
     ALFRESCO_MS365_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -821,12 +845,12 @@ variable "ALFRESCO_BATCHINDEXER_USER_ID" {
 }
 
 target "search_batch_indexing" {
-  context = "./search/community"
+  context = CONTEXT_DIRS.search_batch_indexing
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    search_batch_indexing_distribution = "./search/community"
+    search_batch_indexing_distribution = CONTEXT_DIRS.search_batch_indexing
   }
   args = {
     ALFRESCO_BATCHINDEXER_GROUP_ID   = "${ALFRESCO_GROUP_ID}"
@@ -878,10 +902,10 @@ target "search_service" {
 }
 
 target "acc" {
-  context = "./adf-apps/acc"
+  context = CONTEXT_DIRS.acc
   dockerfile = "Dockerfile"
   contexts = {
-    acc_distribution = "./adf-apps/acc"
+    acc_distribution = CONTEXT_DIRS.acc
   }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Control Center"
@@ -894,10 +918,10 @@ target "acc" {
 }
 
 target "adw" {
-  context = "./adf-apps/adw"
+  context = CONTEXT_DIRS.adw
   dockerfile = "Dockerfile"
   contexts = {
-    adw_distribution = "./adf-apps/adw"
+    adw_distribution = CONTEXT_DIRS.adw
   }
   labels = {
     "org.label-schema.name" = "${PRODUCT_LINE} Digital Workspace"
@@ -951,12 +975,12 @@ variable "ALFRESCO_AUDIT_STORAGE_USER_ID" {
 }
 
 target "audit_storage" {
-  context = "./audit-storage"
+  context = CONTEXT_DIRS.audit_storage
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    audit_storage_distribution = "./audit-storage"
+    audit_storage_distribution = CONTEXT_DIRS.audit_storage
   }
   args = {
     ALFRESCO_AUDIT_STORAGE_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -983,12 +1007,12 @@ variable "CIC_CONNECTOR_USER_ID" {
 }
 
 target "cic_connector_bulk_ingester" {
-  context = "./cic-connector/cic-connector-bulk-ingester"
+  context = CONTEXT_DIRS.cic_connector_bulk_ingester
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    cic_connector_bulk_ingester_distribution = "./cic-connector/cic-connector-bulk-ingester"
+    cic_connector_bulk_ingester_distribution = CONTEXT_DIRS.cic_connector_bulk_ingester
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1007,12 +1031,12 @@ target "cic_connector_bulk_ingester" {
 }
 
 target "cic_connector_live_ingester" {
-  context = "./cic-connector/cic-connector-live-ingester"
+  context = CONTEXT_DIRS.cic_connector_live_ingester
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    cic_connector_live_ingester_distribution = "./cic-connector/cic-connector-live-ingester"
+    cic_connector_live_ingester_distribution = CONTEXT_DIRS.cic_connector_live_ingester
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
@@ -1031,12 +1055,12 @@ target "cic_connector_live_ingester" {
 }
 
 target "cic_connector_nucleus_sync" {
-  context = "./cic-connector/cic-connector-nucleus-sync"
+  context = CONTEXT_DIRS.cic_connector_nucleus_sync
   dockerfile = "Dockerfile"
   inherits = ["java_base"]
   contexts = {
     java_base = "target:java_base"
-    cic_connector_nucleus_sync_distribution = "./cic-connector/cic-connector-nucleus-sync"
+    cic_connector_nucleus_sync_distribution = CONTEXT_DIRS.cic_connector_nucleus_sync
   }
   args = {
     CIC_CONNECTOR_GROUP_NAME = "${ALFRESCO_GROUP_NAME}"
