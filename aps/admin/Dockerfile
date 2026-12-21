@@ -13,13 +13,13 @@ RUN PKG_MGR=$(command -v dnf || command -v microdnf) && \
 ENV DISTDIR="/tmp/distribution"
 
 RUN mkdir -p ${DISTDIR}
-COPY distribution/activiti-admin-*.war ${DISTDIR}
+COPY --from=aps_admin_distribution activiti-admin-*.war ${DISTDIR}
 
 RUN unzip ${DISTDIR}/activiti-admin-*.war -d ${CATALINA_HOME}/webapps/activiti-admin
 RUN sed -i -e 's/<secure>.*<\/secure>//' ${CATALINA_HOME}/conf/web.xml
 RUN mkdir -p ${CATALINA_HOME}/work/Catalina/localhost/activiti-admin
 
-COPY libs ${CATALINA_HOME}/lib/
+COPY --from=aps_admin_libs / ${CATALINA_HOME}/lib/
 
 FROM tomcat_base AS aps_admin_rhlike
 
@@ -33,7 +33,8 @@ ENV ACTIVITI_ADMIN_PROPS=${CATALINA_HOME}/lib/activiti-admin.properties
 ENV ACTIVITI_ADMIN_PROPS_TEMPLATE=${ACTIVITI_CONFIG_DIR}/activiti-admin.properties.template
 
 COPY --chown=${APS_ADMIN_USER_ID}:${APS_ADMIN_GROUP_ID} --from=aps_admin_build ${CATALINA_HOME} ${CATALINA_HOME}
-COPY --chown=${APS_ADMIN_USER_ID}:${APS_ADMIN_GROUP_ID} /configs/ ${ACTIVITI_CONFIG_DIR}
+COPY --chown=${APS_ADMIN_USER_ID}:${APS_ADMIN_GROUP_ID} configs/entrypoint.sh /entrypoint.sh
+COPY --from=aps_admin_configs --chown=${APS_ADMIN_USER_ID}:${APS_ADMIN_GROUP_ID} /activiti-admin.properties.template ${ACTIVITI_CONFIG_DIR}
 
 USER root
 RUN PKG_MGR=$(command -v dnf || command -v microdnf) && \

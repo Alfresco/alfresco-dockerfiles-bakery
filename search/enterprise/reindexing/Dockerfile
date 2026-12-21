@@ -5,7 +5,7 @@ ARG ALFRESCO_REINDEX_GROUP_ID
 ARG ALFRESCO_REINDEX_GROUP_NAME
 ARG ALFRESCO_REINDEX_USER_NAME
 
-COPY *-app.jar /opt/app.jar
+COPY --from=search_reindexing_distribution *-app.jar /opt/app.jar
 COPY entrypoint.sh /entrypoint.sh
 
 RUN groupadd -g ${ALFRESCO_REINDEX_GROUP_ID} ${ALFRESCO_REINDEX_GROUP_NAME} && \

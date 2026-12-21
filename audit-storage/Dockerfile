@@ -10,7 +10,7 @@ ARG ALFRESCO_AUDIT_STORAGE_GROUP_ID
 ARG ALFRESCO_AUDIT_STORAGE_USER_NAME
 ARG ALFRESCO_AUDIT_STORAGE_USER_ID
 
-COPY alfresco-audit-storage-app*.jar /opt/app.jar
+COPY --from=audit_storage_distribution alfresco-audit-storage-app*.jar /opt/app.jar
 
 ENV AUDIT_ENTRYSTORAGE_OPENSEARCH_CONNECTOR_USERNAME=admin
 

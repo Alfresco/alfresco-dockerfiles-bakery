@@ -13,7 +13,7 @@ RUN PKG_MGR=$(command -v dnf || command -v microdnf) && \
 ENV DISTDIR="/tmp/distribution"
 
 RUN mkdir -p ${DISTDIR}
-COPY distribution/activiti-app-*.war ${DISTDIR}
+COPY --from=aps_app_distribution activiti-app-*.war ${DISTDIR}
 
 RUN unzip ${DISTDIR}/activiti-app-*.war -d ${CATALINA_HOME}/webapps/activiti-app
 RUN sed -i -e 's/<secure>.*<\/secure>//' ${CATALINA_HOME}/conf/web.xml
@@ -21,7 +21,7 @@ RUN mkdir -p ${CATALINA_HOME}/work/Catalina/localhost/activiti-app && \
     mkdir -p ${CATALINA_HOME}/conf/Catalina/localhost && \
     cp ${CATALINA_HOME}/webapps/activiti-app/META-INF/context.xml ${CATALINA_HOME}/conf/Catalina/localhost/activiti-app.xml
 
-COPY libs ${CATALINA_HOME}/lib/
+COPY --from=aps_app_libs / ${CATALINA_HOME}/lib/
 
 FROM tomcat_base AS aps_app_rhlike
 
@@ -38,7 +38,9 @@ ENV ACTIVITI_IDENTITY_SERVICE_PROPS_TEMPLATE=${ACTIVITI_CONFIG_DIR}/activiti-ide
 ENV ACTIVITI_APP_CONTENTSTORAGE_DIR=/usr/local/data
 
 COPY --chown=${APS_APP_USER_ID}:${APS_APP_GROUP_ID} --from=aps_app_build ${CATALINA_HOME} ${CATALINA_HOME}
-COPY --chown=${APS_APP_USER_ID}:${APS_APP_GROUP_ID} /configs/ ${ACTIVITI_CONFIG_DIR}
+COPY --chown=${APS_APP_USER_ID}:${APS_APP_GROUP_ID} configs/entrypoint.sh /entrypoint.sh
+COPY --from=aps_app_configs --chown=${APS_APP_USER_ID}:${APS_APP_GROUP_ID} /activiti-app.properties.template ${ACTIVITI_CONFIG_DIR}
+COPY --from=aps_app_configs --chown=${APS_APP_USER_ID}:${APS_APP_GROUP_ID} /activiti-identity-service.properties.template ${ACTIVITI_CONFIG_DIR}
 
 USER root
 RUN PKG_MGR=$(command -v dnf || command -v microdnf) && \

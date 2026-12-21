@@ -11,7 +11,9 @@ ARG ALFRESCO_AIO_USER_ID
 ARG DISTRIB_MAJOR
 ARG TARGETARCH
 
-RUN --mount=type=bind,source=/,target=/dist \
+RUN --mount=type=bind,from=tengine_aio_imagemagick,target=/dist/imagemagick \
+    --mount=type=bind,from=tengine_aio_pdfrenderer,target=/dist/pdfrenderer \
+    --mount=type=bind,from=tengine_aio_libreoffice,target=/dist/libreoffice \
     [ "$TARGETARCH" == 'arm64' ] && export PKGARCH='-aarch64' PDFARCH='-arm'; \
     PKG_MGR=$(command -v dnf || command -v microdnf) && \
     rpm -Uvh --replacepkgs https://dl.fedoraproject.org/pub/epel/epel-release-latest-${DISTRIB_MAJOR}.noarch.rpm && \
@@ -37,7 +39,7 @@ RUN --mount=type=bind,source=/,target=/dist \
     rm -rf /tmp/dist /tmp/provides /tmp/requires && \
     $PKG_MGR clean all && rm -rf /var/cache/dnf /var/cache/yum
 
-COPY aio/alfresco-transform-core-aio*.jar /opt/app.jar
+COPY --from=tengine_aio_distribution alfresco-transform-core-aio*.jar /opt/app.jar
 
 RUN groupadd -g ${ALFRESCO_AIO_GROUP_ID} ${ALFRESCO_AIO_GROUP_NAME} && \
     useradd -lu ${ALFRESCO_AIO_USER_ID} -g ${ALFRESCO_AIO_GROUP_NAME} ${ALFRESCO_AIO_USER_NAME} && \
